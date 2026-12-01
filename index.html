@@ -841,6 +841,13 @@
       renderChart(filteredRecords);
     }
 
+    function formatBulanTahunIndo(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || "Lainnya";
+      const [year, month] = ym.split("-").map(Number);
+      const dateObj = new Date(year, month - 1, 1);
+      return dateObj.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+    }
+
     function renderChart(records) {
       const ctx = document.getElementById("perjadinChart").getContext("2d");
       if (chartInstance) chartInstance.destroy();
@@ -853,7 +860,7 @@
         });
 
         const sortedKeys = Object.keys(monthMap).sort();
-        const labels = sortedKeys.length ? sortedKeys : ["Belum Ada Data"];
+        const labels = sortedKeys.length ? sortedKeys.map(formatBulanTahunIndo) : ["Belum Ada Data"];
         const values = sortedKeys.length ? sortedKeys.map(k => monthMap[k]) : [0];
 
         chartInstance = new Chart(ctx, {
