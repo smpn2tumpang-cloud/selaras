@@ -831,8 +831,20 @@
           monthMap[ym] = (monthMap[ym] || 0) + 1;
         });
 
+        const namaBulan = [
+          "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+          "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
+
+        const formatBulanTahun = (ym) => {
+          if (!/^\d{4}-\d{2}$/.test(ym)) return ym;
+          const [tahun, bulan] = ym.split("-");
+          const idxBulan = parseInt(bulan, 10) - 1;
+          return namaBulan[idxBulan] ? `${namaBulan[idxBulan]}-${tahun}` : ym;
+        };
+
         const sortedKeys = Object.keys(monthMap).sort();
-        const labels = sortedKeys.length ? sortedKeys : ["Belum Ada Data"];
+        const labels = sortedKeys.length ? sortedKeys.map(formatBulanTahun) : ["Belum Ada Data"];
         const values = sortedKeys.length ? sortedKeys.map(k => monthMap[k]) : [0];
 
         chartInstance = new Chart(ctx, {
