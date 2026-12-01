@@ -1038,6 +1038,17 @@
       document.getElementById("viewRekap").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    function formatTanggalIndo(dateStr) {
+      if (!dateStr) return "";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      return dateObj.toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
     function exportToExcel() {
       if (!currentRekapList.length) {
         alert("Tidak ada data untuk diekspor.");
@@ -1078,20 +1089,38 @@
         return;
       }
 
+      const startVal = document.getElementById("rekapFilterStart").value;
+      const endVal = document.getElementById("rekapFilterEnd").value;
+
+      let periodeText = "Periode: Semua Data";
+      if (startVal && endVal) {
+        periodeText = `Periode: ${formatTanggalIndo(startVal)} s.d. ${formatTanggalIndo(endVal)}`;
+      } else if (startVal) {
+        periodeText = `Periode: Mulai ${formatTanggalIndo(startVal)}`;
+      } else if (endVal) {
+        periodeText = `Periode: Sampai ${formatTanggalIndo(endVal)}`;
+      }
+
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
 
       doc.setFillColor(24, 28, 36);
-      doc.rect(0, 0, 297, 24, "F");
+      doc.rect(0, 0, 297, 29, "F");
+
       doc.setTextColor(217, 130, 75);
-      doc.setFontSize(14);
+      doc.setFontSize(13.5);
       doc.setFont("helvetica", "bold");
-      doc.text("SELARAS - REKAPITULASI LAPORAN PERJALANAN DINAS", 14, 11);
+      doc.text("SELARAS - REKAPITULASI LAPORAN PERJALANAN DINAS", 14, 10.5);
 
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(9);
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.text(periodeText, 14, 17.5);
+
+      doc.setTextColor(203, 213, 225);
+      doc.setFontSize(8.5);
       doc.setFont("helvetica", "normal");
-      doc.text(`Sistem Elektronik Laporan Perjalanan Dinas Terarah & Sistematis | Dicetak: ${new Date().toLocaleDateString("id-ID")}`, 14, 18);
+      doc.text(`Sistem Elektronik Laporan Perjalanan Dinas Terarah & Sistematis | Dicetak: ${new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}`, 14, 24);
 
       const tableColumn = [
         "No",
@@ -1116,7 +1145,7 @@
       doc.autoTable({
         head: [tableColumn],
         body: tableRows,
-        startY: 29,
+        startY: 34,
         theme: "grid",
         styles: { fontSize: 8, cellPadding: 2.5, valign: "middle" },
         headStyles: { fillColor: [194, 109, 56], textColor: [255, 255, 255], fontStyle: "bold" },
