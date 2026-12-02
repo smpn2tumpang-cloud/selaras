@@ -33,14 +33,22 @@
     }
   </script>
   <style>
-    body { background-color: #DCE1E9; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #181C24;
+      background-image: linear-gradient(rgba(24, 28, 36, 0.55), rgba(24, 28, 36, 0.65)), url('travel-wall.webp');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
+    }
     .fade-in { animation: fadeIn 0.25s ease-in-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
 <body class="text-slate-800 pb-24">
 
-  <div class="max-w-lg mx-auto min-h-screen bg-platinum-100 shadow-2xl relative flex flex-col">
+  <div class="max-w-lg mx-auto min-h-screen bg-platinum-100 shadow-2xl md:border-x md:border-titanium-700/40 relative flex flex-col">
 
     <!-- Top Header -->
     <header class="bg-gradient-to-br from-titanium-900 via-titanium-800 to-titanium-900 text-white px-5 pt-6 pb-8 rounded-b-[2rem] shadow-lg relative overflow-hidden border-b-2 border-copper-500/60">
@@ -1165,3 +1173,8 @@
   </script>
 </body>
 </html>
+```[cite: 4]
+
+### Catatan Lokasi File di GitHub
+* Jika file `travel-wall.webp` disimpan di folder khusus (misalnya folder `assets/` atau `images/`), sesuaikan bagian `url('travel-wall.webp')` menjadi `url('assets/travel-wall.webp')` atau `url('images/travel-wall.webp')`.
+* Jika warna gambar latar dirasa terlalu gelap atau terlalu terang, ubah angka transparansi `0.55` dan `0.65` pada `rgba(24, 28, 36, 0.55)` (nilai `0.2` untuk lebih terang, atau `0.8` untuk lebih gelap).
