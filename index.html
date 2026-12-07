@@ -71,7 +71,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h1 class="font-extrabold text-lg tracking-wider text-copper-400 leading-none">SELARAS</h1>
-              <span class="text-[10px] bg-white/10 text-copper-300 px-2 py-0.5 rounded-full font-semibold border border-white/10">v3.2</span>
+              <span class="text-[10px] bg-white/10 text-copper-300 px-2 py-0.5 rounded-full font-semibold border border-white/10">v3.3 ID</span>
             </div>
             <p class="text-[11px] text-slate-300 leading-snug mt-1">
               Sistem Elektronik Laporan Perjalanan Dinas Terarah &amp; Sistematis
@@ -101,9 +101,9 @@
 
       <!-- TAB 1: DASHBOARD -->
       <section id="viewHome" class="space-y-4 fade-in">
-        <!-- Panel Filter Tanggal -->
-        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/90">
-          <div class="flex justify-between items-center mb-2.5">
+        <!-- Panel Filter Tanggal (Format Indonesia: Tanggal - Bulan - Tahun) -->
+        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/90 space-y-2.5">
+          <div class="flex justify-between items-center">
             <span class="text-xs font-bold text-titanium-900 flex items-center gap-1.5">
               <svg class="w-4 h-4 text-copper-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
               Filter Periode Statistik
@@ -114,14 +114,25 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
+          <div class="space-y-2">
             <div>
-              <label class="block text-[10px] text-slate-500 font-semibold mb-0.5">Dari Tanggal</label>
-              <input type="date" id="filterStart" onchange="applyDashboardFilter()" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500" />
+              <label class="block text-[10px] text-slate-500 font-semibold mb-1">Dari Tanggal (Tgl / Bulan / Tahun)</label>
+              <div class="grid grid-cols-12 gap-1.5">
+                <select id="filterStartDay" onchange="onIndoDateChange('filterStart')" class="col-span-3 text-xs px-2 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500"></select>
+                <select id="filterStartMonth" onchange="onIndoDateChange('filterStart')" class="col-span-5 text-xs px-2 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500"></select>
+                <select id="filterStartYear" onchange="onIndoDateChange('filterStart')" class="col-span-4 text-xs px-2 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500"></select>
+              </div>
+              <input type="hidden" id="filterStart" />
             </div>
+
             <div>
-              <label class="block text-[10px] text-slate-500 font-semibold mb-0.5">Sampai Tanggal</label>
-              <input type="date" id="filterEnd" onchange="applyDashboardFilter()" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500" />
+              <label class="block text-[10px] text-slate-500 font-semibold mb-1">Sampai Tanggal (Tgl / Bulan / Tahun)</label>
+              <div class="grid grid-cols-12 gap-1.5">
+                <select id="filterEndDay" onchange="onIndoDateChange('filterEnd')" class="col-span-3 text-xs px-2 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500"></select>
+                <select id="filterEndMonth" onchange="onIndoDateChange('filterEnd')" class="col-span-5 text-xs px-2 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500"></select>
+                <select id="filterEndYear" onchange="onIndoDateChange('filterEnd')" class="col-span-4 text-xs px-2 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500"></select>
+              </div>
+              <input type="hidden" id="filterEnd" />
             </div>
           </div>
         </div>
@@ -242,7 +253,7 @@
 
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor SPT / SPPD *</label>
-              <input type="text" id="nomorSpt" required placeholder="094/123/2026" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-copper-500 focus:outline-none" />
+              <input type="text" id="nomorSpt" required placeholder="800.1.11.1/123/35.07.301.16.32/2026" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-copper-500 focus:outline-none" />
             </div>
 
             <button type="button" onclick="goStep(2)" class="w-full mt-2 bg-titanium-900 hover:bg-titanium-800 text-white font-bold py-3 rounded-xl text-sm shadow transition">
@@ -250,27 +261,53 @@
             </button>
           </div>
 
-          <!-- STEP 2 -->
+          <!-- STEP 2 (TANGGAL & JAM FORMAT INDONESIA) -->
           <div id="step2" class="hidden space-y-3.5">
-            <div class="grid grid-cols-2 gap-3">
+            <!-- Tanggal & Jam Berangkat -->
+            <div class="p-3 rounded-xl bg-platinum-100/70 border border-slate-200 space-y-2.5">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Tgl Berangkat *</label>
-                <input type="date" id="tglBerangkat" required class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-copper-500 focus:outline-none" />
+                <label class="block text-xs font-bold text-titanium-900 mb-1">Tanggal Berangkat (Tgl / Bulan / Tahun) *</label>
+                <div id="tglBerangkatGroup" class="grid grid-cols-12 gap-1.5">
+                  <select id="tglBerangkatDay" onchange="onIndoDateChange('tglBerangkat')" class="col-span-3 px-2.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:border-copper-500 focus:outline-none"></select>
+                  <select id="tglBerangkatMonth" onchange="onIndoDateChange('tglBerangkat')" class="col-span-5 px-2.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:border-copper-500 focus:outline-none"></select>
+                  <select id="tglBerangkatYear" onchange="onIndoDateChange('tglBerangkat')" class="col-span-4 px-2.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:border-copper-500 focus:outline-none"></select>
+                </div>
+                <input type="hidden" id="tglBerangkat" />
               </div>
+
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Berangkat *</label>
-                <input type="time" id="jamBerangkat" required class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-copper-500 focus:outline-none" />
+                <label class="block text-xs font-bold text-titanium-900 mb-1">Jam Berangkat (Format 24 Jam WIB) *</label>
+                <div id="jamBerangkatGroup" class="flex items-center gap-1.5">
+                  <select id="jamBerangkatHour" onchange="onIndoTimeChange('jamBerangkat')" class="w-24 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:border-copper-500 focus:outline-none"></select>
+                  <span class="font-extrabold text-slate-600">:</span>
+                  <select id="jamBerangkatMinute" onchange="onIndoTimeChange('jamBerangkat')" class="w-24 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:border-copper-500 focus:outline-none"></select>
+                  <span class="text-xs font-bold text-slate-500 ml-1">WIB</span>
+                </div>
+                <input type="hidden" id="jamBerangkat" />
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <!-- Tanggal & Jam Pulang -->
+            <div class="p-3 rounded-xl bg-platinum-100/70 border border-slate-200 space-y-2.5">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Tgl Pulang *</label>
-                <input type="date" id="tglPulang" required class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-copper-500 focus:outline-none" />
+                <label class="block text-xs font-bold text-titanium-900 mb-1">Tanggal Pulang (Tgl / Bulan / Tahun) *</label>
+                <div id="tglPulangGroup" class="grid grid-cols-12 gap-1.5">
+                  <select id="tglPulangDay" onchange="onIndoDateChange('tglPulang')" class="col-span-3 px-2.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:border-copper-500 focus:outline-none"></select>
+                  <select id="tglPulangMonth" onchange="onIndoDateChange('tglPulang')" class="col-span-5 px-2.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:border-copper-500 focus:outline-none"></select>
+                  <select id="tglPulangYear" onchange="onIndoDateChange('tglPulang')" class="col-span-4 px-2.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:border-copper-500 focus:outline-none"></select>
+                </div>
+                <input type="hidden" id="tglPulang" />
               </div>
+
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Pulang *</label>
-                <input type="time" id="jamPulang" required class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-copper-500 focus:outline-none" />
+                <label class="block text-xs font-bold text-titanium-900 mb-1">Jam Pulang (Format 24 Jam WIB) *</label>
+                <div id="jamPulangGroup" class="flex items-center gap-1.5">
+                  <select id="jamPulangHour" onchange="onIndoTimeChange('jamPulang')" class="w-24 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:border-copper-500 focus:outline-none"></select>
+                  <span class="font-extrabold text-slate-600">:</span>
+                  <select id="jamPulangMinute" onchange="onIndoTimeChange('jamPulang')" class="w-24 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:border-copper-500 focus:outline-none"></select>
+                  <span class="text-xs font-bold text-slate-500 ml-1">WIB</span>
+                </div>
+                <input type="hidden" id="jamPulang" />
               </div>
             </div>
 
@@ -286,7 +323,7 @@
 
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Penyelenggara / Instansi Dituju *</label>
-              <input type="text" id="penyelenggara" required placeholder="Contoh: Dinas Pendidikan Provinsi" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-copper-500 focus:outline-none" />
+              <input type="text" id="penyelenggara" required placeholder="Contoh: Dinas Pendidikan Kabupaten Malang" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-copper-500 focus:outline-none" />
             </div>
 
             <div class="flex gap-2.5 pt-2">
@@ -358,7 +395,7 @@
         </form>
       </section>
 
-      <!-- TAB 3: REKAPITULASI, FILTER TANGGAL, PAGINASI & EXPORT -->
+      <!-- TAB 3: REKAPITULASI, FILTER TANGGAL INDONESIA, PAGINASI & EXPORT -->
       <section id="viewRekap" class="hidden space-y-3 mb-6 fade-in">
         <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
           <div class="flex justify-between items-center">
@@ -377,9 +414,9 @@
             </button>
           </div>
 
-          <!-- Filter Rentang Tanggal Rekap -->
-          <div class="pt-1 border-t border-slate-100">
-            <div class="flex justify-between items-center mb-1.5">
+          <!-- Filter Rentang Tanggal Rekap (Format Indonesia) -->
+          <div class="pt-1 border-t border-slate-100 space-y-2">
+            <div class="flex justify-between items-center">
               <span class="text-[10.5px] font-bold text-slate-600 flex items-center gap-1">
                 <svg class="w-3.5 h-3.5 text-copper-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 Filter Tanggal Berangkat
@@ -388,15 +425,25 @@
                 Reset Filter
               </button>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[10px] text-slate-500 font-semibold mb-0.5">Dari Tanggal</label>
-                <input type="date" id="rekapFilterStart" onchange="filterHistory()" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500" />
+
+            <div>
+              <label class="block text-[10px] text-slate-500 font-semibold mb-1">Dari Tanggal (Tgl / Bulan / Tahun)</label>
+              <div class="grid grid-cols-12 gap-1.5">
+                <select id="rekapFilterStartDay" onchange="onIndoDateChange('rekapFilterStart')" class="col-span-3 text-xs px-2 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500"></select>
+                <select id="rekapFilterStartMonth" onchange="onIndoDateChange('rekapFilterStart')" class="col-span-5 text-xs px-2 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500"></select>
+                <select id="rekapFilterStartYear" onchange="onIndoDateChange('rekapFilterStart')" class="col-span-4 text-xs px-2 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500"></select>
               </div>
-              <div>
-                <label class="block text-[10px] text-slate-500 font-semibold mb-0.5">Sampai Tanggal</label>
-                <input type="date" id="rekapFilterEnd" onchange="filterHistory()" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500" />
+              <input type="hidden" id="rekapFilterStart" />
+            </div>
+
+            <div>
+              <label class="block text-[10px] text-slate-500 font-semibold mb-1">Sampai Tanggal (Tgl / Bulan / Tahun)</label>
+              <div class="grid grid-cols-12 gap-1.5">
+                <select id="rekapFilterEndDay" onchange="onIndoDateChange('rekapFilterEnd')" class="col-span-3 text-xs px-2 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500"></select>
+                <select id="rekapFilterEndMonth" onchange="onIndoDateChange('rekapFilterEnd')" class="col-span-5 text-xs px-2 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500"></select>
+                <select id="rekapFilterEndYear" onchange="onIndoDateChange('rekapFilterEnd')" class="col-span-4 text-xs px-2 py-1.5 rounded-xl border border-slate-300 bg-platinum-100/60 focus:outline-none focus:border-copper-500"></select>
               </div>
+              <input type="hidden" id="rekapFilterEnd" />
             </div>
           </div>
 
@@ -432,7 +479,7 @@
           <ul class="space-y-2.5 text-xs text-slate-600">
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-copper-100 text-copper-600 font-bold flex items-center justify-center shrink-0 text-[10px]">1</span>
-              <span><strong>Dashboard Statistik &amp; Visualisasi Interaktif:</strong> Menyediakan ringkasan total perjalanan dinas, akumulasi hari dinas, pegawai teraktif, filter rentang tanggal, serta grafik tren bulanan dan sebaran per jabatan.</span>
+              <span><strong>Dashboard Statistik &amp; Visualisasi Interaktif:</strong> Menyediakan ringkasan total perjalanan dinas, akumulasi hari dinas, pegawai teraktif, filter rentang tanggal Indonesia, serta grafik tren bulanan dan sebaran per jabatan.</span>
             </li>
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-copper-100 text-copper-600 font-bold flex items-center justify-center shrink-0 text-[10px]">2</span>
@@ -440,7 +487,7 @@
             </li>
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-copper-100 text-copper-600 font-bold flex items-center justify-center shrink-0 text-[10px]">3</span>
-              <span><strong>Alur Input Terpandu (Multi-Step Wizard):</strong> Pengisian laporan dibagi ke dalam tiga tahapan ringkas—Identitas &amp; Nomor Surat, Detail Waktu &amp; Kegiatan, serta Unggah Berkas—yang ramah diakses melalui layar ponsel maupun komputer.</span>
+              <span><strong>Alur Input Terpandu (Multi-Step Wizard):</strong> Pengisian laporan dibagi ke dalam tiga tahapan ringkas dengan standar penanggalan Indonesia (Tanggal-Bulan-Tahun) dan waktu 24 jam (WIB).</span>
             </li>
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-copper-100 text-copper-600 font-bold flex items-center justify-center shrink-0 text-[10px]">4</span>
@@ -452,7 +499,7 @@
             </li>
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-copper-100 text-copper-600 font-bold flex items-center justify-center shrink-0 text-[10px]">6</span>
-              <span><strong>Export Rekapitulasi Instan (PDF &amp; Excel):</strong> Unduh laporan rekap perjalanan dinas dalam format Excel (.xlsx) maupun dokumen PDF siap cetak kapan saja.</span>
+              <span><strong>Export Rekapitulasi Instan (PDF &amp; Excel):</strong> Unduh laporan rekap perjalanan dinas dalam format Excel (.xlsx) maupun dokumen PDF siap cetak berformat Indonesia kapan saja.</span>
             </li>
           </ul>
         </div>
@@ -493,7 +540,7 @@
             <span id="confirmSpt" class="font-bold text-titanium-900 text-right truncate">-</span>
           </div>
           <div class="flex justify-between gap-2">
-            <span class="text-slate-500 shrink-0">Tanggal:</span>
+            <span class="text-slate-500 shrink-0">Waktu Dinas:</span>
             <span id="confirmTanggal" class="font-semibold text-slate-700 text-right">-</span>
           </div>
           <div class="flex justify-between gap-2">
@@ -556,6 +603,11 @@
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzCewD1e3dmKYFWUkXIW_myzqLxfTaqoG2OiWB4LKJcnrfPCeYfQJQvRM5pUB9a3_E9/exec";
     const MAX_FILE_BYTES = 1000 * 1024; // ~1 MB (aman di bawah 1024 KB)
 
+    const BULAN_INDO = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
@@ -571,6 +623,167 @@
     const ITEMS_PER_PAGE = 10;
     let chartInstance = null;
     let activeChartType = "bar";
+
+    // ==========================================
+    // PEMBANGUN KOMPONEN TANGGAL & JAM INDONESIA
+    // ==========================================
+    function initIndoDateSelect(prefix, isFilter = false) {
+      const dayEl = document.getElementById(`${prefix}Day`);
+      const monthEl = document.getElementById(`${prefix}Month`);
+      const yearEl = document.getElementById(`${prefix}Year`);
+      if (!dayEl || !monthEl || !yearEl) return;
+
+      const currentYear = new Date().getFullYear();
+      const startYear = 2024;
+      const endYear = currentYear + 3;
+
+      dayEl.innerHTML = `<option value="">${isFilter ? "Tgl" : "-- Tgl --"}</option>` +
+        Array.from({ length: 31 }, (_, i) => {
+          const val = String(i + 1).padStart(2, "0");
+          return `<option value="${val}">${val}</option>`;
+        }).join("");
+
+      monthEl.innerHTML = `<option value="">${isFilter ? "Bulan" : "-- Bulan --"}</option>` +
+        BULAN_INDO.map((nama, idx) => {
+          const val = String(idx + 1).padStart(2, "0");
+          return `<option value="${val}">${nama}</option>`;
+        }).join("");
+
+      let yearOptions = `<option value="">${isFilter ? "Tahun" : "-- Tahun --"}</option>`;
+      for (let y = endYear; y >= startYear; y--) {
+        yearOptions += `<option value="${y}">${y}</option>`;
+      }
+      yearEl.innerHTML = yearOptions;
+    }
+
+    function initIndoTimeSelect(prefix) {
+      const hourEl = document.getElementById(`${prefix}Hour`);
+      const minEl = document.getElementById(`${prefix}Minute`);
+      if (!hourEl || !minEl) return;
+
+      hourEl.innerHTML = `<option value="">Jam</option>` +
+        Array.from({ length: 24 }, (_, i) => {
+          const val = String(i).padStart(2, "0");
+          return `<option value="${val}">${val}</option>`;
+        }).join("");
+
+      minEl.innerHTML = `<option value="">Menit</option>` +
+        Array.from({ length: 60 }, (_, i) => {
+          const val = String(i).padStart(2, "0");
+          return `<option value="${val}">${val}</option>`;
+        }).join("");
+    }
+
+    function setIndoDateValue(prefix, ymdStr) {
+      const dayEl = document.getElementById(`${prefix}Day`);
+      const monthEl = document.getElementById(`${prefix}Month`);
+      const yearEl = document.getElementById(`${prefix}Year`);
+      const hiddenEl = document.getElementById(prefix);
+
+      if (!ymdStr) {
+        if (dayEl) dayEl.value = "";
+        if (monthEl) monthEl.value = "";
+        if (yearEl) yearEl.value = "";
+        if (hiddenEl) hiddenEl.value = "";
+        return;
+      }
+
+      const [y, m, d] = ymdStr.split("-");
+      if (yearEl) yearEl.value = y || "";
+      if (monthEl) monthEl.value = m || "";
+      if (dayEl) dayEl.value = d || "";
+      if (hiddenEl) hiddenEl.value = ymdStr;
+    }
+
+    function setIndoTimeValue(prefix, hmStr) {
+      const hourEl = document.getElementById(`${prefix}Hour`);
+      const minEl = document.getElementById(`${prefix}Minute`);
+      const hiddenEl = document.getElementById(prefix);
+
+      if (!hmStr) {
+        if (hourEl) hourEl.value = "";
+        if (minEl) minEl.value = "";
+        if (hiddenEl) hiddenEl.value = "";
+        return;
+      }
+
+      const [h, min] = hmStr.split(":");
+      if (hourEl) hourEl.value = h || "";
+      if (minEl) minEl.value = min || "";
+      if (hiddenEl) hiddenEl.value = hmStr;
+    }
+
+    function onIndoDateChange(prefix) {
+      const dayEl = document.getElementById(`${prefix}Day`);
+      const monthEl = document.getElementById(`${prefix}Month`);
+      const yearEl = document.getElementById(`${prefix}Year`);
+      const hiddenEl = document.getElementById(prefix);
+
+      const d = dayEl.value;
+      const m = monthEl.value;
+      const y = yearEl.value;
+
+      if (m && y) {
+        const maxDays = new Date(Number(y), Number(m), 0).getDate();
+        Array.from(dayEl.options).forEach(opt => {
+          if (!opt.value) return;
+          opt.disabled = Number(opt.value) > maxDays;
+        });
+        if (d && Number(d) > maxDays) {
+          dayEl.value = String(maxDays).padStart(2, "0");
+        }
+      } else {
+        Array.from(dayEl.options).forEach(opt => { opt.disabled = false; });
+      }
+
+      const finalDay = dayEl.value;
+      hiddenEl.value = (finalDay && m && y) ? `${y}-${m}-${finalDay}` : "";
+
+      if (prefix === "filterStart" || prefix === "filterEnd") {
+        applyDashboardFilter();
+      } else if (prefix === "rekapFilterStart" || prefix === "rekapFilterEnd") {
+        filterHistory();
+      }
+    }
+
+    function onIndoTimeChange(prefix) {
+      const h = document.getElementById(`${prefix}Hour`).value;
+      const min = document.getElementById(`${prefix}Minute`).value;
+      const hiddenEl = document.getElementById(prefix);
+      hiddenEl.value = (h && min) ? `${h}:${min}` : "";
+    }
+
+    function formatTanggalIndo(dateStr) {
+      if (!dateStr) return "-";
+      const clean = String(dateStr).slice(0, 10);
+      const parts = clean.split("-");
+      if (parts.length !== 3) return clean;
+      const [y, m, d] = parts.map(Number);
+      if (!y || !m || !d || m < 1 || m > 12) return clean;
+      return `${String(d).padStart(2, "0")} ${BULAN_INDO[m - 1]} ${y}`;
+    }
+
+    function formatTanggalSingkatIndo(dateStr) {
+      if (!dateStr) return "-";
+      const clean = String(dateStr).slice(0, 10);
+      const parts = clean.split("-");
+      if (parts.length !== 3) return clean;
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+
+    function formatBulanTahunIndo(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || "Lainnya";
+      const [year, month] = ym.split("-").map(Number);
+      if (month < 1 || month > 12) return ym;
+      return `${BULAN_INDO[month - 1]} ${year}`;
+    }
+
+    function toLocalYMD(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
 
     // ==========================================
     // SISTEM NOTIFIKASI TOAST & DETEKSI KONEKSI
@@ -609,13 +822,6 @@
       return Math.max(1, Math.round(bytes / 1024)) + " KB";
     }
 
-    function toLocalYMD(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-      const d = String(dateObj.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
     function updateSubmitButtonState() {
       const btn = document.getElementById("btnSubmit");
       if (!btn) return;
@@ -637,6 +843,15 @@
     });
 
     window.addEventListener("DOMContentLoaded", () => {
+      initIndoDateSelect("filterStart", true);
+      initIndoDateSelect("filterEnd", true);
+      initIndoDateSelect("rekapFilterStart", true);
+      initIndoDateSelect("rekapFilterEnd", true);
+      initIndoDateSelect("tglBerangkat", false);
+      initIndoDateSelect("tglPulang", false);
+      initIndoTimeSelect("jamBerangkat");
+      initIndoTimeSelect("jamPulang");
+
       fetchHistory();
     });
 
@@ -662,7 +877,7 @@
       const select = document.getElementById("namaSelect");
 
       if (!employeeList.length) {
-        select.innerHTML = `<option value="">-- Data Master_Pegawai Kosong --</option>`;
+        select.innerHTML = `<option value="">-- Data Pegawai Kosong --</option>`;
         return;
       }
 
@@ -696,7 +911,7 @@
       const el = document.getElementById(id);
       if (el) {
         el.focus();
-        el.classList.add("ring-2", "ring-red-500", "border-red-500");
+        el.classList.add("ring-2", "ring-red-500", "border-red-500", "rounded-xl");
         setTimeout(() => el.classList.remove("ring-2", "ring-red-500", "border-red-500"), 3500);
       }
       showToast("error", "Kolom Belum Lengkap", `Kolom "${label}" wajib diisi dengan benar.`);
@@ -728,16 +943,29 @@
       }
 
       if (step === 3) {
-        const step2Fields = [
-          { id: "tglBerangkat", label: "Tgl Berangkat" },
-          { id: "jamBerangkat", label: "Jam Berangkat" },
-          { id: "tglPulang", label: "Tgl Pulang" },
-          { id: "jamPulang", label: "Jam Pulang" },
+        if (!document.getElementById("tglBerangkat").value) {
+          highlightInvalidField("tglBerangkatDay", "Tanggal Berangkat (Tanggal, Bulan, dan Tahun)");
+          return;
+        }
+        if (!document.getElementById("jamBerangkat").value) {
+          highlightInvalidField("jamBerangkatHour", "Jam Berangkat (Jam dan Menit WIB)");
+          return;
+        }
+        if (!document.getElementById("tglPulang").value) {
+          highlightInvalidField("tglPulangDay", "Tanggal Pulang (Tanggal, Bulan, dan Tahun)");
+          return;
+        }
+        if (!document.getElementById("jamPulang").value) {
+          highlightInvalidField("jamPulangHour", "Jam Pulang (Jam dan Menit WIB)");
+          return;
+        }
+
+        const step2TextFields = [
           { id: "acara", label: "Acara / Kegiatan" },
           { id: "tempat", label: "Tempat Kegiatan" },
           { id: "penyelenggara", label: "Penyelenggara" }
         ];
-        for (const f of step2Fields) {
+        for (const f of step2TextFields) {
           if (!document.getElementById(f.id).value.trim()) {
             highlightInvalidField(f.id, f.label);
             return;
@@ -750,11 +978,11 @@
         const jamPul = document.getElementById("jamPulang").value;
 
         if (tglPul < tglBer) {
-          highlightInvalidField("tglPulang", "Tgl Pulang (tidak boleh lebih awal dari Tgl Berangkat)");
+          highlightInvalidField("tglPulangDay", "Tanggal Pulang (tidak boleh lebih awal dari Tanggal Berangkat)");
           return;
         }
         if (tglPul === tglBer && jamPul < jamBer) {
-          highlightInvalidField("jamPulang", "Jam Pulang (tidak boleh lebih awal dari Jam Berangkat)");
+          highlightInvalidField("jamPulangHour", "Jam Pulang (tidak boleh lebih awal dari Jam Berangkat)");
           return;
         }
       }
@@ -923,7 +1151,6 @@
           await page.render({ canvasContext: ctx, viewport }).promise;
           const imgData = canvas.toDataURL("image/jpeg", quality);
 
-          // Bebaskan memori canvas segera setelah gambar diambil
           canvas.width = 0;
           canvas.height = 0;
 
@@ -1103,13 +1330,12 @@
         fileResume: fileData.resume
       };
 
-      // Isi ringkasan ke modal konfirmasi
       document.getElementById("confirmNama").innerText = pendingPayload.nama;
       document.getElementById("confirmSpt").innerText = pendingPayload.nomorSpt;
       document.getElementById("confirmTanggal").innerText =
         pendingPayload.tglBerangkat === pendingPayload.tglPulang
-          ? formatTanggalIndo(pendingPayload.tglBerangkat)
-          : `${formatTanggalIndo(pendingPayload.tglBerangkat)} s.d. ${formatTanggalIndo(pendingPayload.tglPulang)}`;
+          ? `${formatTanggalIndo(pendingPayload.tglBerangkat)} (${pendingPayload.jamBerangkat}–${pendingPayload.jamPulang} WIB)`
+          : `${formatTanggalIndo(pendingPayload.tglBerangkat)} (${pendingPayload.jamBerangkat} WIB) s.d. ${formatTanggalIndo(pendingPayload.tglPulang)} (${pendingPayload.jamPulang} WIB)`;
       document.getElementById("confirmAcara").innerText = pendingPayload.acara;
       document.getElementById("confirmBerkas").innerText =
         pendingPayload.fileResume ? "Foto, SPT & Notula" : "Foto & SPT";
@@ -1163,6 +1389,10 @@
           }
 
           document.getElementById("perjadinForm").reset();
+          setIndoDateValue("tglBerangkat", "");
+          setIndoDateValue("tglPulang", "");
+          setIndoTimeValue("jamBerangkat", "");
+          setIndoTimeValue("jamPulang", "");
           clearFoto();
           document.getElementById("sptInfo").classList.add("hidden");
           document.getElementById("resumeInfo").classList.add("hidden");
@@ -1259,14 +1489,14 @@
         const now = new Date();
         const firstDay = toLocalYMD(new Date(now.getFullYear(), now.getMonth(), 1));
         const lastDay = toLocalYMD(new Date(now.getFullYear(), now.getMonth() + 1, 0));
-        document.getElementById("filterStart").value = firstDay;
-        document.getElementById("filterEnd").value = lastDay;
+        setIndoDateValue("filterStart", firstDay);
+        setIndoDateValue("filterEnd", lastDay);
 
         btnMonth.className = "text-[10px] font-bold px-2.5 py-1 rounded-lg bg-titanium-900 text-copper-400 transition";
         btnAll.className = "text-[10px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 transition";
       } else {
-        document.getElementById("filterStart").value = "";
-        document.getElementById("filterEnd").value = "";
+        setIndoDateValue("filterStart", "");
+        setIndoDateValue("filterEnd", "");
 
         btnAll.className = "text-[10px] font-bold px-2.5 py-1 rounded-lg bg-titanium-900 text-copper-400 transition";
         btnMonth.className = "text-[10px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 transition";
@@ -1330,13 +1560,6 @@
         ? "px-2.5 py-1 rounded-md bg-titanium-900 text-copper-400 transition"
         : "px-2.5 py-1 rounded-md text-slate-600 transition";
       renderChart(filteredRecords);
-    }
-
-    function formatBulanTahunIndo(ym) {
-      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || "Lainnya";
-      const [year, month] = ym.split("-").map(Number);
-      const dateObj = new Date(year, month - 1, 1);
-      return dateObj.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
     }
 
     function renderChart(records) {
@@ -1421,7 +1644,7 @@
             <div>
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-copper-100 text-copper-600">
-                  📅 ${String(item.tglBerangkat).slice(0, 10)}
+                  📅 ${formatTanggalIndo(item.tglBerangkat)} ${item.jamBerangkat ? `• ${item.jamBerangkat} WIB` : ""}
                 </span>
                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
                   SPT: ${item.nomorSpt || "-"}
@@ -1465,8 +1688,8 @@
     }
 
     function resetRekapFilter() {
-      document.getElementById("rekapFilterStart").value = "";
-      document.getElementById("rekapFilterEnd").value = "";
+      setIndoDateValue("rekapFilterStart", "");
+      setIndoDateValue("rekapFilterEnd", "");
       document.getElementById("searchInput").value = "";
       filterHistory();
     }
@@ -1536,17 +1759,6 @@
       document.getElementById("viewRekap").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    function formatTanggalIndo(dateStr) {
-      if (!dateStr) return "";
-      const [y, m, d] = dateStr.split("-").map(Number);
-      const dateObj = new Date(y, m - 1, d);
-      return dateObj.toLocaleDateString("id-ID", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric"
-      });
-    }
-
     function exportToExcel() {
       if (!currentRekapList.length) {
         showToast("warning", "Data Kosong", "Tidak ada data untuk diekspor ke Excel.");
@@ -1555,15 +1767,15 @@
 
       const rows = currentRekapList.map((r, i) => ({
         "No": i + 1,
-        "Timestamp": r.timestamp ? new Date(r.timestamp).toLocaleString("id-ID") : "-",
+        "Waktu Input (WIB)": r.timestamp || "-",
         "NAMA GURU/PEGAWAI": r.nama,
         "NIP": r.nip,
         "JABATAN": r.jabatan,
         "NOMOR SPT/SPPD": r.nomorSpt,
-        "TANGGAL BERANGKAT": String(r.tglBerangkat).slice(0, 10),
-        "JAM BERANGKAT": r.jamBerangkat,
-        "TANGGAL PULANG": String(r.tglPulang).slice(0, 10),
-        "JAM PULANG": r.jamPulang,
+        "TANGGAL BERANGKAT": formatTanggalIndo(r.tglBerangkat),
+        "JAM BERANGKAT (WIB)": r.jamBerangkat ? `${r.jamBerangkat} WIB` : "-",
+        "TANGGAL PULANG": formatTanggalIndo(r.tglPulang),
+        "JAM PULANG (WIB)": r.jamPulang ? `${r.jamPulang} WIB` : "-",
         "ACARA/KEGIATAN/KEPERLUAN": r.acara,
         "TEMPAT KEGIATAN/TUJUAN": r.tempat,
         "PENYELENGGARA/INSTANSI": r.penyelenggara,
@@ -1577,7 +1789,7 @@
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "Rekap_SELARAS");
 
-      const fileName = `Rekap_Perjadin_SELARAS_${toLocalYMD(new Date())}.xlsx`;
+      const fileName = `Rekap_Perjadin_SELARAS_${formatTanggalSingkatIndo(toLocalYMD(new Date()))}.xlsx`;
       XLSX.writeFile(workbook, fileName);
     }
 
@@ -1618,14 +1830,14 @@
       doc.setTextColor(203, 213, 225);
       doc.setFontSize(8.5);
       doc.setFont("helvetica", "normal");
-      doc.text(`Sistem Elektronik Laporan Perjalanan Dinas Terarah & Sistematis | Dicetak: ${new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}`, 14, 24);
+      doc.text(`Sistem Elektronik Laporan Perjalanan Dinas Terarah & Sistematis | Dicetak: ${formatTanggalIndo(toLocalYMD(new Date()))}`, 14, 24);
 
       const tableColumn = [
         "No",
         "Nama Pegawai & NIP",
         "Jabatan",
         "Nomor SPT",
-        "Berangkat - Pulang",
+        "Berangkat - Pulang (WIB)",
         "Acara / Kegiatan",
         "Tempat & Penyelenggara"
       ];
@@ -1635,7 +1847,7 @@
         `${r.nama}\nNIP: ${r.nip || "-"}`,
         r.jabatan || "-",
         r.nomorSpt || "-",
-        `${String(r.tglBerangkat).slice(0, 10)} (${r.jamBerangkat})\ns.d.\n${String(r.tglPulang).slice(0, 10)} (${r.jamPulang})`,
+        `${formatTanggalIndo(r.tglBerangkat)} (${r.jamBerangkat || "-"} WIB)\ns.d.\n${formatTanggalIndo(r.tglPulang)} (${r.jamPulang || "-"} WIB)`,
         r.acara || "-",
         `${r.tempat}\n(${r.penyelenggara})`
       ]);
@@ -1650,7 +1862,7 @@
         alternateRowStyles: { fillColor: [248, 250, 252] }
       });
 
-      const fileName = `Rekap_Perjadin_SELARAS_${toLocalYMD(new Date())}.pdf`;
+      const fileName = `Rekap_Perjadin_SELARAS_${formatTanggalSingkatIndo(toLocalYMD(new Date()))}.pdf`;
       doc.save(fileName);
     }
   </script>
