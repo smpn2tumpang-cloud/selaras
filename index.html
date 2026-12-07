@@ -11,10 +11,11 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-  <!-- Library Export Excel (SheetJS) & PDF (jsPDF + AutoTable) -->
+  <!-- Library Export Excel (SheetJS), PDF (jsPDF + AutoTable), & Kompresi PDF (PDF.js) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
@@ -44,9 +45,14 @@
     }
     .fade-in { animation: fadeIn 0.25s ease-in-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .toast-enter { animation: toastSlide 0.25s ease-out; }
+    @keyframes toastSlide { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
 <body class="text-slate-800">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-[60] space-y-2 pointer-events-none"></div>
 
   <div class="max-w-lg mx-auto min-h-screen bg-platinum-100 shadow-2xl md:border-x md:border-titanium-700/40 relative flex flex-col">
 
@@ -57,14 +63,13 @@
 
       <div class="flex justify-between items-start gap-2 relative z-10">
         <div class="flex items-start gap-3">
-          <!-- Logo Gambar Aplikasi SELARAS -->
           <div class="w-12 h-12 shrink-0 rounded-2xl bg-white/95 p-1.5 flex items-center justify-center shadow-md border border-copper-400/50">
             <img src="logo-selaras.png" alt="Logo SELARAS" class="w-full h-full object-contain" />
           </div>
           <div>
             <div class="flex items-center gap-2">
               <h1 class="font-extrabold text-lg tracking-wider text-copper-400 leading-none">SELARAS</h1>
-              <span class="text-[10px] bg-white/10 text-copper-300 px-2 py-0.5 rounded-full font-semibold border border-white/10">v3.0</span>
+              <span class="text-[10px] bg-white/10 text-copper-300 px-2 py-0.5 rounded-full font-semibold border border-white/10">v3.1</span>
             </div>
             <p class="text-[11px] text-slate-300 leading-snug mt-1">
               Sistem Elektronik Laporan Perjalanan Dinas Terarah &amp; Sistematis
@@ -206,7 +211,7 @@
           </div>
         </div>
 
-        <form id="perjadinForm" onsubmit="submitForm(event)">
+        <form id="perjadinForm" novalidate onsubmit="submitForm(event)">
           <!-- STEP 1 -->
           <div id="step1" class="space-y-3.5">
             <div>
@@ -296,19 +301,19 @@
           <div id="step3" class="hidden space-y-4">
             <div class="p-3.5 rounded-xl border-2 border-dashed border-copper-400 bg-copper-100/50">
               <label class="block text-xs font-bold text-titanium-900 mb-1">1. Bukti Dokumentasi (Foto) *</label>
-              <p class="text-[11px] text-slate-600 mb-2.5">Otomatis dikompres di bawah 1 MB sebelum diunggah.</p>
-              
+              <p class="text-[11px] text-slate-600 mb-2.5">Format JPG/PNG/WEBP. Otomatis dikompres di bawah 1 MB.</p>
+
               <div class="grid grid-cols-2 gap-2">
                 <label class="cursor-pointer bg-titanium-900 text-white text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
                   <svg class="w-4 h-4 text-copper-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
                   Ambil Foto
-                  <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event)" class="hidden" />
+                  <input type="file" id="inputFotoCamera" accept="image/jpeg,image/png,image/webp,image/*" capture="environment" onchange="handleImageUpload(event)" class="hidden" />
                 </label>
 
                 <label class="cursor-pointer bg-white border border-slate-300 text-slate-700 text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
                   <svg class="w-4 h-4 text-copper-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                   Pilih Galeri
-                  <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handleImageUpload(event)" class="hidden" />
+                  <input type="file" id="inputFotoGallery" accept="image/jpeg,image/png,image/webp,image/*" onchange="handleImageUpload(event)" class="hidden" />
                 </label>
               </div>
 
@@ -323,9 +328,9 @@
 
             <div class="p-3.5 rounded-xl border border-slate-300 bg-slate-50">
               <label class="block text-xs font-bold text-titanium-900 mb-1">2. Surat Tugas / SPPD (Format PDF) *</label>
-              <p class="text-[11px] text-slate-500 mb-2">Sudah ditandatangani &amp; distempel instansi tujuan.</p>
-              <input type="file" id="inputSpt" accept="application/pdf" required onchange="handleDocUpload(event, 'spt')" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-titanium-900 file:text-white" />
-              <p id="sptInfo" class="text-[11px] text-emerald-600 font-medium mt-1 hidden"></p>
+              <p class="text-[11px] text-slate-500 mb-2">Sudah ditandatangani &amp; distempel. Otomatis dikompres &lt; 1 MB.</p>
+              <input type="file" id="inputSpt" accept=".pdf,application/pdf" required onchange="handleDocUpload(event, 'spt')" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-titanium-900 file:text-white" />
+              <p id="sptInfo" class="text-[11px] text-emerald-600 font-medium mt-1.5 hidden"></p>
             </div>
 
             <!-- RESUME KEGIATAN / NOTULA (OPSIONAL) -->
@@ -334,16 +339,16 @@
                 <label class="block text-xs font-bold text-titanium-900">3. Resume Kegiatan / Notula (PDF / Word)</label>
                 <span class="text-[10px] font-semibold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md">Opsional</span>
               </div>
-              <p class="text-[11px] text-slate-500 mb-2">Boleh dikosongkan apabila tidak ada file notula/laporan singkat.</p>
+              <p class="text-[11px] text-slate-500 mb-2">PDF otomatis dikompres &lt; 1 MB. Word (.doc/.docx) maks. 1 MB.</p>
               <input type="file" id="inputResume" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="handleDocUpload(event, 'resume')" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-600 file:text-white" />
-              <p id="resumeInfo" class="text-[11px] text-emerald-600 font-medium mt-1 hidden"></p>
+              <p id="resumeInfo" class="text-[11px] text-emerald-600 font-medium mt-1.5 hidden"></p>
             </div>
 
             <div class="flex gap-2.5 pt-2">
               <button type="button" onclick="goStep(2)" class="w-1/3 bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-sm">
                 &larr; Kembali
               </button>
-              <button type="submit" id="btnSubmit" class="w-2/3 bg-copper-500 hover:bg-copper-600 text-white font-extrabold py-3 rounded-xl text-sm shadow-lg">
+              <button type="submit" id="btnSubmit" class="w-2/3 bg-copper-500 hover:bg-copper-600 disabled:opacity-60 disabled:cursor-not-allowed text-white font-extrabold py-3 rounded-xl text-sm shadow-lg transition">
                 Kirim Laporan SELARAS
               </button>
             </div>
@@ -437,11 +442,11 @@
             </li>
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-copper-100 text-copper-600 font-bold flex items-center justify-center shrink-0 text-[10px]">4</span>
-              <span><strong>Kamera Langsung &amp; Kompresi Otomatis (&lt; 1 MB):</strong> Mendukung pengambilan foto dokumentasi langsung di lokasi kegiatan atau dari galeri dengan kompresi ukuran file otomatis di bawah 1 MB agar hemat kuota dan cepat diunggah.</span>
+              <span><strong>Kompresi Otomatis Foto &amp; PDF (&lt; 1 MB):</strong> Mendukung pengambilan foto langsung dan unggah PDF ukuran apa saja dengan kompresi otomatis di bawah 1 MB agar hemat kuota, cepat diunggah, dan anti-gagal.</span>
             </li>
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-copper-100 text-copper-600 font-bold flex items-center justify-center shrink-0 text-[10px]">5</span>
-              <span><strong>Pengarsipan Terintegrasi Cloud:</strong> Seluruh data laporan beserta dokumen pendukung (Foto Dokumentasi, Surat Tugas/SPPD PDF, serta Resume/Notula opsional) tersimpan rapi dan terstruktur langsung ke Google Spreadsheet dan Google Drive.</span>
+              <span><strong>Pengarsipan Terintegrasi Cloud:</strong> Seluruh data laporan beserta dokumen pendukung tersimpan rapi dan terstruktur langsung ke Google Spreadsheet dan Google Drive.</span>
             </li>
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-copper-100 text-copper-600 font-bold flex items-center justify-center shrink-0 text-[10px]">6</span>
@@ -453,7 +458,7 @@
 
     </main>
 
-    <!-- Footer Hak Cipta (Muncul di setiap tab halaman, jarak bawah aman dari navbar) -->
+    <!-- Footer Hak Cipta -->
     <footer class="px-4 pt-3 pb-24 text-center relative z-20">
       <p class="text-[10px] font-medium text-slate-400">
         Copyright &copy; 2026.opit_espero.Hak cipta dilindungi Undang-undang
@@ -463,8 +468,11 @@
     <!-- Loading Overlay -->
     <div id="loadingOverlay" class="hidden fixed inset-0 bg-titanium-900/85 backdrop-blur-sm z-50 flex flex-col items-center justify-center text-white p-6 text-center">
       <div class="w-12 h-12 border-4 border-copper-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-      <h3 class="font-bold text-base">Mengunggah ke SELARAS...</h3>
-      <p class="text-xs text-slate-300 mt-1">Menyimpan berkas ke Google Drive &amp; Spreadsheet</p>
+      <h3 id="loadingTitle" class="font-bold text-base">Mengunggah ke SELARAS...</h3>
+      <p id="loadingSubtitle" class="text-xs text-slate-300 mt-1">Menyimpan berkas ke Google Drive &amp; Spreadsheet</p>
+      <p id="loadingSlowNotice" class="hidden text-[11px] text-amber-300 mt-3 bg-amber-900/40 border border-amber-500/40 px-3 py-1.5 rounded-lg">
+        Koneksi terasa lambat, mohon tunggu sebentar dan jangan tutup halaman...
+      </p>
     </div>
 
     <!-- Bottom Navigation Bar -->
@@ -494,8 +502,14 @@
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzCewD1e3dmKYFWUkXIW_myzqLxfTaqoG2OiWB4LKJcnrfPCeYfQJQvRM5pUB9a3_E9/exec";
+    const MAX_FILE_BYTES = 1000 * 1024; // ~1 MB (aman di bawah 1024 KB)
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
 
     let fileData = { foto: null, spt: null, resume: null };
+    let compressingCount = 0;
     let employeeList = [];
     let allRecords = [];
     let filteredRecords = [];
@@ -504,6 +518,63 @@
     const ITEMS_PER_PAGE = 10;
     let chartInstance = null;
     let activeChartType = "bar";
+
+    // ==========================================
+    // SISTEM NOTIFIKASI TOAST & DETEKSI KONEKSI
+    // ==========================================
+    function showToast(type, title, message, duration = 6000) {
+      const container = document.getElementById("toastContainer");
+      const styles = {
+        error:   { bg: "bg-red-600", border: "border-red-400", icon: "❌" },
+        warning: { bg: "bg-amber-600", border: "border-amber-400", icon: "⚠️" },
+        success: { bg: "bg-emerald-600", border: "border-emerald-400", icon: "✅" },
+        info:    { bg: "bg-titanium-800", border: "border-copper-400", icon: "ℹ️" }
+      };
+      const st = styles[type] || styles.info;
+
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto toast-enter ${st.bg} text-white px-4 py-3 rounded-2xl shadow-xl border ${st.border} flex items-start gap-2.5 text-xs`;
+      el.innerHTML = `
+        <span class="text-sm leading-none mt-0.5 shrink-0">${st.icon}</span>
+        <div class="flex-1 min-w-0">
+          <p class="font-bold leading-snug">${title}</p>
+          ${message ? `<p class="text-[11px] opacity-95 mt-0.5 leading-snug break-words">${message}</p>` : ""}
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" class="text-white/80 hover:text-white font-bold text-sm leading-none px-1">&times;</button>
+      `;
+      container.appendChild(el);
+
+      if (duration > 0) {
+        setTimeout(() => {
+          if (el.parentElement) el.remove();
+        }, duration);
+      }
+    }
+
+    function formatSizeLabel(bytes) {
+      if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+      return Math.max(1, Math.round(bytes / 1024)) + " KB";
+    }
+
+    function updateSubmitButtonState() {
+      const btn = document.getElementById("btnSubmit");
+      if (!btn) return;
+      if (compressingCount > 0) {
+        btn.disabled = true;
+        btn.innerText = "⏳ Mengompres berkas...";
+      } else {
+        btn.disabled = false;
+        btn.innerText = "Kirim Laporan SELARAS";
+      }
+    }
+
+    window.addEventListener("offline", () => {
+      showToast("warning", "Koneksi Internet Terputus", "Periksa Wi-Fi atau data seluler Anda sebelum mengirim laporan.");
+    });
+
+    window.addEventListener("online", () => {
+      showToast("success", "Koneksi Kembali Tersambung", "Anda dapat melanjutkan pengiriman laporan.", 3500);
+    });
 
     window.addEventListener("DOMContentLoaded", () => {
       fetchHistory();
@@ -529,7 +600,7 @@
     function populateEmployeeDropdown(employees) {
       employeeList = employees || [];
       const select = document.getElementById("namaSelect");
-      
+
       if (!employeeList.length) {
         select.innerHTML = `<option value="">-- Data Master_Pegawai Kosong --</option>`;
         return;
@@ -555,31 +626,76 @@
         document.getElementById("nip").value = emp.nip || "-";
         document.getElementById("jabatan").value = emp.jabatan || "-";
         if (emp.email) document.getElementById("email").value = emp.email;
-        
+
         const welcomeEl = document.getElementById("welcomeName");
         if (welcomeEl) welcomeEl.innerText = emp.nama;
       }
     }
 
+    function highlightInvalidField(id, label) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.focus();
+        el.classList.add("ring-2", "ring-red-500", "border-red-500");
+        setTimeout(() => el.classList.remove("ring-2", "ring-red-500", "border-red-500"), 3500);
+      }
+      showToast("error", "Kolom Belum Lengkap", `Kolom "${label}" wajib diisi dengan benar.`);
+    }
+
     function goStep(step) {
-      if (step === 2) {
+      if (step >= 2) {
         if (!document.getElementById("namaSelect").value) {
-          alert("Silakan pilih Nama Guru / Pegawai dari daftar dropdown.");
+          highlightInvalidField("namaSelect", "Nama Guru / Pegawai");
           return;
         }
-        for (let id of ["nip", "jabatan", "email", "nomorSpt"]) {
-          if (!document.getElementById(id).value.trim()) {
-            alert("Mohon lengkapi semua kolom pada Langkah 1.");
+        const step1Fields = [
+          { id: "nip", label: "NIP" },
+          { id: "jabatan", label: "Jabatan" },
+          { id: "email", label: "Email Address" },
+          { id: "nomorSpt", label: "Nomor SPT / SPPD" }
+        ];
+        for (const f of step1Fields) {
+          if (!document.getElementById(f.id).value.trim()) {
+            highlightInvalidField(f.id, f.label);
             return;
           }
         }
+        const emailVal = document.getElementById("email").value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+          highlightInvalidField("email", "Email Address (format email tidak valid)");
+          return;
+        }
       }
+
       if (step === 3) {
-        for (let id of ["tglBerangkat", "jamBerangkat", "tglPulang", "jamPulang", "acara", "tempat", "penyelenggara"]) {
-          if (!document.getElementById(id).value.trim()) {
-            alert("Mohon lengkapi seluruh detail waktu dan tempat kegiatan.");
+        const step2Fields = [
+          { id: "tglBerangkat", label: "Tgl Berangkat" },
+          { id: "jamBerangkat", label: "Jam Berangkat" },
+          { id: "tglPulang", label: "Tgl Pulang" },
+          { id: "jamPulang", label: "Jam Pulang" },
+          { id: "acara", label: "Acara / Kegiatan" },
+          { id: "tempat", label: "Tempat Kegiatan" },
+          { id: "penyelenggara", label: "Penyelenggara" }
+        ];
+        for (const f of step2Fields) {
+          if (!document.getElementById(f.id).value.trim()) {
+            highlightInvalidField(f.id, f.label);
             return;
           }
+        }
+
+        const tglBer = document.getElementById("tglBerangkat").value;
+        const tglPul = document.getElementById("tglPulang").value;
+        const jamBer = document.getElementById("jamBerangkat").value;
+        const jamPul = document.getElementById("jamPulang").value;
+
+        if (tglPul < tglBer) {
+          highlightInvalidField("tglPulang", "Tgl Pulang (tidak boleh lebih awal dari Tgl Berangkat)");
+          return;
+        }
+        if (tglPul === tglBer && jamPul < jamBer) {
+          highlightInvalidField("jamPulang", "Jam Pulang (tidak boleh lebih awal dari Jam Berangkat)");
+          return;
         }
       }
 
@@ -596,49 +712,100 @@
       document.getElementById("stepBar").style.width = titles[step][1];
     }
 
+    // ==========================================
+    // KOMPRESI FOTO OTOMATIS (< 1 MB)
+    // ==========================================
     function handleImageUpload(event) {
-      const file = event.target.files[0];
+      const inputEl = event.target;
+      const file = inputEl.files[0];
       if (!file) return;
 
+      const allowedImg = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
+      if (!file.type.startsWith("image/") && !/\.(jpe?g|png|webp)$/i.test(file.name)) {
+        showToast("error", "Format Foto Tidak Didukung", `File "${file.name}" bukan gambar. Gunakan format JPG, PNG, atau WEBP.`);
+        inputEl.value = "";
+        return;
+      }
+
+      compressingCount++;
+      updateSubmitButtonState();
+
       const reader = new FileReader();
+      reader.onerror = function() {
+        compressingCount = Math.max(0, compressingCount - 1);
+        updateSubmitButtonState();
+        showToast("error", "Gagal Membaca Foto", "File foto tidak dapat dibaca atau rusak.");
+        inputEl.value = "";
+      };
+
       reader.onload = function(e) {
         const img = new Image();
+        img.onerror = function() {
+          compressingCount = Math.max(0, compressingCount - 1);
+          updateSubmitButtonState();
+          showToast("error", "Format Gambar Tidak Kompatibel", "Browser tidak dapat memproses gambar ini (misal format HEIC). Ubah ke JPG/PNG lalu coba lagi.");
+          inputEl.value = "";
+        };
+
         img.onload = function() {
-          const canvas = document.createElement("canvas");
-          let width = img.width, height = img.height;
-          const MAX_DIM = 1280;
+          try {
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("2d");
+            let width = img.width;
+            let height = img.height;
+            const MAX_DIM = 1440;
 
-          if (width > MAX_DIM || height > MAX_DIM) {
-            if (width > height) {
-              height = Math.round((height * MAX_DIM) / width);
-              width = MAX_DIM;
-            } else {
-              width = Math.round((width * MAX_DIM) / height);
-              height = MAX_DIM;
+            if (width > MAX_DIM || height > MAX_DIM) {
+              if (width > height) {
+                height = Math.round((height * MAX_DIM) / width);
+                width = MAX_DIM;
+              } else {
+                width = Math.round((width * MAX_DIM) / height);
+                height = MAX_DIM;
+              }
             }
+
+            let dataUrl = "";
+            let approxBytes = 0;
+
+            // Loop menurunkan dimensi jika kualitas minimum masih > 1 MB
+            for (let dimTry = 0; dimTry < 4; dimTry++) {
+              canvas.width = width;
+              canvas.height = height;
+              ctx.clearRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+
+              let quality = 0.85;
+              dataUrl = canvas.toDataURL("image/jpeg", quality);
+              approxBytes = Math.round(dataUrl.length * 0.75);
+
+              while (approxBytes > MAX_FILE_BYTES && quality > 0.25) {
+                quality -= 0.1;
+                dataUrl = canvas.toDataURL("image/jpeg", quality);
+                approxBytes = Math.round(dataUrl.length * 0.75);
+              }
+
+              if (approxBytes <= MAX_FILE_BYTES) break;
+              width = Math.round(width * 0.75);
+              height = Math.round(height * 0.75);
+            }
+
+            fileData.foto = {
+              name: file.name.replace(/\.[^/.]+$/, "") + ".jpg",
+              mimeType: "image/jpeg",
+              base64: dataUrl.split(",")[1]
+            };
+
+            document.getElementById("fotoPreviewImg").src = dataUrl;
+            document.getElementById("fotoStatusText").innerText =
+              `✓ Siap diunggah (${formatSizeLabel(file.size)} → ${formatSizeLabel(approxBytes)})`;
+            document.getElementById("fotoPreviewBox").classList.remove("hidden");
+          } catch (err) {
+            showToast("error", "Gagal Mengompres Foto", err.message);
+          } finally {
+            compressingCount = Math.max(0, compressingCount - 1);
+            updateSubmitButtonState();
           }
-
-          canvas.width = width;
-          canvas.height = height;
-          canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-
-          let quality = 0.85;
-          let dataUrl = canvas.toDataURL("image/jpeg", quality);
-          while ((dataUrl.length * 0.75) > 950 * 1024 && quality > 0.2) {
-            quality -= 0.1;
-            dataUrl = canvas.toDataURL("image/jpeg", quality);
-          }
-
-          const finalSizeKB = Math.round((dataUrl.length * 0.75) / 1024);
-          fileData.foto = {
-            name: file.name.replace(/\.[^/.]+$/, "") + ".jpg",
-            mimeType: "image/jpeg",
-            base64: dataUrl.split(",")[1]
-          };
-
-          document.getElementById("fotoPreviewImg").src = dataUrl;
-          document.getElementById("fotoStatusText").innerText = `Siap diunggah (${finalSizeKB} KB)`;
-          document.getElementById("fotoPreviewBox").classList.remove("hidden");
         };
         img.src = e.target.result;
       };
@@ -648,39 +815,209 @@
     function clearFoto() {
       fileData.foto = null;
       document.getElementById("fotoPreviewBox").classList.add("hidden");
+      const cam = document.getElementById("inputFotoCamera");
+      const gal = document.getElementById("inputFotoGallery");
+      if (cam) cam.value = "";
+      if (gal) gal.value = "";
     }
 
-    function handleDocUpload(event, type) {
-      const file = event.target.files[0];
+    // ==========================================
+    // KOMPRESI PDF OTOMATIS (< 1 MB) & VALIDASI DOKUMEN
+    // ==========================================
+    async function compressPdfToUnder1MB(file, infoEl) {
+      if (!window.pdfjsLib || !window.jspdf) {
+        throw new Error("Library kompresi PDF belum termuat. Periksa koneksi internet Anda lalu muat ulang halaman.");
+      }
+
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const numPages = pdf.numPages;
+
+      // Preset [scale, jpegQuality] dari tajam ke paling hemat ukuran
+      const presets = [
+        [1.5, 0.75],
+        [1.2, 0.65],
+        [1.0, 0.55],
+        [0.85, 0.45],
+        [0.7, 0.35],
+        [0.55, 0.28]
+      ];
+
+      let bestBlob = null;
+
+      for (let pIdx = 0; pIdx < presets.length; pIdx++) {
+        const [scale, quality] = presets[pIdx];
+        infoEl.innerText = `⏳ Mengompres PDF (${numPages} hal, tahap ${pIdx + 1}/${presets.length})...`;
+
+        const { jsPDF } = window.jspdf;
+        let doc = null;
+
+        for (let pageNum = 1; pageNum <= numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const viewport = page.getViewport({ scale });
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          const imgData = canvas.toDataURL("image/jpeg", quality);
+
+          const orientation = viewport.width > viewport.height ? "l" : "p";
+          const pageWidthPt = viewport.width * 0.75;
+          const pageHeightPt = viewport.height * 0.75;
+
+          if (pageNum === 1) {
+            doc = new jsPDF({ orientation, unit: "pt", format: [pageWidthPt, pageHeightPt], compress: true });
+          } else {
+            doc.addPage([pageWidthPt, pageHeightPt], orientation);
+          }
+          doc.addImage(imgData, "JPEG", 0, 0, pageWidthPt, pageHeightPt, undefined, "FAST");
+        }
+
+        const outBlob = doc.output("blob");
+        bestBlob = outBlob;
+        if (outBlob.size <= MAX_FILE_BYTES) {
+          break;
+        }
+      }
+
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = () => reject(new Error("Gagal membaca hasil kompresi PDF."));
+        reader.readAsDataURL(bestBlob);
+      });
+
+      return { base64, size: bestBlob.size };
+    }
+
+    async function handleDocUpload(event, type) {
+      const inputEl = event.target;
+      const file = inputEl.files[0];
+      const infoEl = document.getElementById(`${type}Info`);
+
       if (!file) {
         fileData[type] = null;
-        document.getElementById(`${type}Info`).classList.add("hidden");
-        return;
-      }
-      if (file.size > 10 * 1024 * 1024) {
-        alert("Ukuran dokumen maksimal 10 MB.");
-        event.target.value = "";
+        infoEl.classList.add("hidden");
         return;
       }
 
+      const fileNameLower = file.name.toLowerCase();
+      const isPdf = file.type === "application/pdf" || fileNameLower.endsWith(".pdf");
+      const isWord = /\.(doc|docx)$/i.test(fileNameLower) ||
+        file.type === "application/msword" ||
+        file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+      if (type === "spt" && !isPdf) {
+        showToast("error", "Format File Tidak Didukung", `Surat Tugas/SPPD harus berformat PDF (.pdf). File "${file.name}" ditolak.`);
+        inputEl.value = "";
+        fileData[type] = null;
+        infoEl.classList.add("hidden");
+        return;
+      }
+
+      if (type === "resume" && !isPdf && !isWord) {
+        showToast("error", "Format File Tidak Didukung", `Resume/Notula harus berformat PDF atau Word (.doc/.docx). File "${file.name}" ditolak.`);
+        inputEl.value = "";
+        fileData[type] = null;
+        infoEl.classList.add("hidden");
+        return;
+      }
+
+      if (isWord && file.size > MAX_FILE_BYTES) {
+        showToast(
+          "warning",
+          "Ukuran File Word Melebihi 1 MB",
+          `File "${file.name}" (${formatSizeLabel(file.size)}) melebihi batas 1 MB dan Word tidak dapat dikompres otomatis. Simpan sebagai PDF agar bisa dikompres otomatis.`
+        );
+        inputEl.value = "";
+        fileData[type] = null;
+        infoEl.classList.add("hidden");
+        return;
+      }
+
+      if (isPdf && file.size > MAX_FILE_BYTES) {
+        compressingCount++;
+        updateSubmitButtonState();
+        infoEl.className = "text-[11px] text-amber-600 font-semibold mt-1.5";
+        infoEl.innerText = `⏳ Mengompres PDF (${formatSizeLabel(file.size)}) agar < 1 MB...`;
+        infoEl.classList.remove("hidden");
+
+        try {
+          const compressed = await compressPdfToUnder1MB(file, infoEl);
+          fileData[type] = {
+            name: file.name,
+            mimeType: "application/pdf",
+            base64: compressed.base64
+          };
+
+          if (compressed.size > MAX_FILE_BYTES) {
+            infoEl.className = "text-[11px] text-amber-600 font-semibold mt-1.5";
+            infoEl.innerText = `⚠ ${file.name} (${formatSizeLabel(file.size)} → ${formatSizeLabel(compressed.size)} - ukuran maksimal tercapai)`;
+            showToast("warning", "PDF Terkompres Maksimal", `Halaman terlalu banyak sehingga hasil kompresi ${formatSizeLabel(compressed.size)}. Tetap bisa dicoba unggah.`);
+          } else {
+            infoEl.className = "text-[11px] text-emerald-600 font-semibold mt-1.5";
+            infoEl.innerText = `✓ ${file.name} (${formatSizeLabel(file.size)} → ${formatSizeLabel(compressed.size)})`;
+          }
+        } catch (err) {
+          fileData[type] = null;
+          inputEl.value = "";
+          infoEl.classList.add("hidden");
+          showToast("error", "Gagal Memproses PDF", err.message || "File PDF rusak atau terkunci password.");
+        } finally {
+          compressingCount = Math.max(0, compressingCount - 1);
+          updateSubmitButtonState();
+        }
+        return;
+      }
+
+      // File <= 1 MB (PDF atau Word): langsung baca Base64
+      compressingCount++;
+      updateSubmitButtonState();
       const reader = new FileReader();
+      reader.onerror = function() {
+        compressingCount = Math.max(0, compressingCount - 1);
+        updateSubmitButtonState();
+        showToast("error", "Gagal Membaca Dokumen", `File "${file.name}" tidak dapat dibaca.`);
+        inputEl.value = "";
+      };
       reader.onload = function(e) {
         fileData[type] = {
           name: file.name,
-          mimeType: file.type || "application/octet-stream",
+          mimeType: file.type || (isPdf ? "application/pdf" : "application/octet-stream"),
           base64: e.target.result.split(",")[1]
         };
-        const infoEl = document.getElementById(`${type}Info`);
-        infoEl.innerText = `✓ ${file.name} (${Math.round(file.size / 1024)} KB)`;
+        infoEl.className = "text-[11px] text-emerald-600 font-semibold mt-1.5";
+        infoEl.innerText = `✓ ${file.name} (${formatSizeLabel(file.size)})`;
         infoEl.classList.remove("hidden");
+        compressingCount = Math.max(0, compressingCount - 1);
+        updateSubmitButtonState();
       };
       reader.readAsDataURL(file);
     }
 
+    // ==========================================
+    // SUBMIT FORM DENGAN DETEKSI ERROR & TIMEOUT
+    // ==========================================
     async function submitForm(e) {
       e.preventDefault();
+
+      if (compressingCount > 0) {
+        showToast("warning", "Mohon Tunggu", "Proses kompresi file masih berlangsung. Tunggu beberapa detik hingga selesai.");
+        return;
+      }
+      if (!navigator.onLine) {
+        showToast("error", "Tidak Ada Koneksi Internet", "Aktifkan Wi-Fi atau data seluler Anda sebelum mengirim laporan.");
+        return;
+      }
       if (!fileData.foto) {
-        alert("Silakan ambil foto atau pilih bukti dokumentasi terlebih dahulu.");
+        showToast("error", "Foto Dokumentasi Belum Ada", "Silakan ambil foto atau pilih gambar bukti dokumentasi terlebih dahulu.");
+        return;
+      }
+      if (!fileData.spt) {
+        showToast("error", "Surat Tugas / SPPD Belum Diunggah", "Silakan pilih file PDF Surat Tugas / SPPD terlebih dahulu.");
+        document.getElementById("inputSpt").focus();
         return;
       }
 
@@ -703,19 +1040,40 @@
         fileResume: fileData.resume
       };
 
-      document.getElementById("loadingOverlay").classList.remove("hidden");
+      const overlay = document.getElementById("loadingOverlay");
+      const slowNotice = document.getElementById("loadingSlowNotice");
+      overlay.classList.remove("hidden");
+      slowNotice.classList.add("hidden");
+
+      const slowTimer = setTimeout(() => {
+        slowNotice.classList.remove("hidden");
+      }, 10000);
+
+      const controller = new AbortController();
+      const timeoutTimer = setTimeout(() => controller.abort(), 50000);
 
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           redirect: "follow",
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
+          signal: controller.signal
         });
-        const json = await res.json();
-        document.getElementById("loadingOverlay").classList.add("hidden");
+
+        const rawText = await res.text();
+        let json;
+        try {
+          json = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error("Server mengembalikan respon bukan JSON. Pastikan Apps Script sudah di-deploy sebagai Web App (Akses: Siapa saja) dan izin Google Drive sudah disetujui.");
+        }
 
         if (json.status === "success") {
-          alert("Berhasil! Laporan SELARAS dan berkas telah tersimpan.");
+          showToast("success", "Laporan Berhasil Disimpan!", "Data dan berkas sudah tersimpan di Google Drive & Spreadsheet.", 5000);
+          if (json.warnings && json.warnings.length) {
+            showToast("warning", "Catatan Penyimpanan", json.warnings.join(" "), 7000);
+          }
+
           document.getElementById("perjadinForm").reset();
           clearFoto();
           document.getElementById("sptInfo").classList.add("hidden");
@@ -726,26 +1084,59 @@
           switchTab("home");
           fetchHistory();
         } else {
-          alert("Terjadi kesalahan: " + json.message);
+          showToast("error", "Gagal Menyimpan di Server", json.message || "Terjadi kesalahan pada Google Apps Script.", 8000);
         }
       } catch (err) {
-        document.getElementById("loadingOverlay").classList.add("hidden");
-        alert("Gagal terhubung ke server: " + err.message);
+        if (err.name === "AbortError") {
+          showToast("error", "Koneksi Timeout (Terlalu Lambat)", "Pengiriman melebihi batas waktu 50 detik karena jaringan lambat. Silakan coba kirim ulang.", 8000);
+        } else if (err.message && err.message.includes("Failed to fetch")) {
+          showToast("error", "Gagal Terhubung ke Server", "Periksa koneksi internet, atau pastikan URL Apps Script aktif dengan akses 'Siapa saja (Anyone)'.", 8000);
+        } else {
+          showToast("error", "Terjadi Kesalahan Pengiriman", err.message, 8000);
+        }
+      } finally {
+        clearTimeout(slowTimer);
+        clearTimeout(timeoutTimer);
+        overlay.classList.add("hidden");
       }
     }
 
+    // ==========================================
+    // AMBIL DATA & SINKRONISASI
+    // ==========================================
     async function fetchHistory() {
       const recentEl = document.getElementById("recentList");
       if (recentEl) {
         recentEl.innerHTML = `<div class="bg-white p-4 rounded-2xl border border-slate-200 text-center text-xs text-slate-500">⏳ Menyinkronkan data dengan database...</div>`;
       }
 
+      if (!navigator.onLine) {
+        if (recentEl) {
+          recentEl.innerHTML = `
+            <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 text-center text-xs text-amber-700 space-y-2">
+              <p class="font-bold">Tidak ada koneksi internet</p>
+              <button onclick="fetchHistory()" class="bg-amber-600 text-white px-3 py-1 rounded-lg font-bold text-[11px]">Coba Lagi</button>
+            </div>`;
+        }
+        return;
+      }
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 25000);
+
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "GET",
-          redirect: "follow"
+          redirect: "follow",
+          signal: controller.signal
         });
-        const json = await res.json();
+        const rawText = await res.text();
+        let json;
+        try {
+          json = JSON.parse(rawText);
+        } catch (e) {
+          throw new Error("Respon server tidak valid (bukan JSON). Cek status deployment Web App Apps Script.");
+        }
 
         if (json.status === "success") {
           populateEmployeeDropdown(json.employees || []);
@@ -756,15 +1147,19 @@
           throw new Error(json.message || "Respon server tidak valid");
         }
       } catch (err) {
-        console.error("Gagal sinkronisasi:", err);
+        const msg = err.name === "AbortError"
+          ? "Koneksi lambat saat mengambil data dari server (timeout)."
+          : err.message;
         if (recentEl) {
           recentEl.innerHTML = `
             <div class="bg-red-50 p-4 rounded-2xl border border-red-200 text-center text-xs text-red-600 space-y-2">
               <p class="font-bold">Gagal menyinkronkan data ke database</p>
-              <p class="text-[11px]">${err.message}</p>
+              <p class="text-[11px]">${msg}</p>
               <button onclick="fetchHistory()" class="bg-red-600 text-white px-3 py-1 rounded-lg font-bold text-[11px]">Coba Lagi</button>
             </div>`;
         }
+      } finally {
+        clearTimeout(timer);
       }
     }
 
@@ -1066,7 +1461,7 @@
 
     function exportToExcel() {
       if (!currentRekapList.length) {
-        alert("Tidak ada data untuk diekspor.");
+        showToast("warning", "Data Kosong", "Tidak ada data untuk diekspor ke Excel.");
         return;
       }
 
@@ -1100,7 +1495,7 @@
 
     function exportToPDF() {
       if (!currentRekapList.length) {
-        alert("Tidak ada data untuk diekspor.");
+        showToast("warning", "Data Kosong", "Tidak ada data untuk diekspor ke PDF.");
         return;
       }
 
