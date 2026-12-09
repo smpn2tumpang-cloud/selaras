@@ -61,32 +61,21 @@ git clone [https://github.com/username-anda/selaras.git](https://github.com/user
 cd selaras
 Siapkan Backend Google Apps Script
 
-Buat Google Spreadsheet baru yang memiliki sheet data laporan dan sheet master pegawai.
-
-Buka Extensions > Apps Script, tempelkan skrip penerima metode GET (mengembalikan JSON { status, employees, data }) dan POST (menyimpan data ke Spreadsheet serta mengunggah file Base64 ke Google Drive).
-
-Klik Deploy > New deployment > Web app, atur akses ke Anyone (Siapa saja), lalu salin URL Web App yang dihasilkan.
-
-Hubungkan URL Apps Script ke Frontend
-
-Buka file index.html, cari konstanta APPS_SCRIPT_URL di bagian <script>, lalu ganti dengan URL Web App Anda:
-
-JavaScript
-const APPS_SCRIPT_URL = "[https://script.google.com/macros/s/URL_WEB_APP_ANDA/exec](https://script.google.com/macros/s/URL_WEB_APP_ANDA/exec)";
-Jalankan / Publikasikan
-
-Anda dapat menghosting aplikasi ini secara gratis menggunakan GitHub Pages, Vercel, Netlify, atau membukanya langsung melalui server web lokal.
+1. Buat Google Spreadsheet baru yang memiliki sheet data laporan dan sheet master pegawai.
+2. Buka Extensions > Apps Script, tempelkan skrip penerima metode GET (mengembalikan JSON { status, employees, data }) dan POST (menyimpan data ke Spreadsheet serta mengunggah file Base64 ke Google Drive).
+3. Klik Deploy > New deployment > Web app, atur akses ke Anyone (Siapa saja), lalu salin URL Web App yang dihasilkan.
+4. Hubungkan URL Apps Script ke Frontend
+5. Buka file index.html, cari konstanta APPS_SCRIPT_URL di bagian <script>, lalu ganti dengan URL Web App Anda:
+    const APPS_SCRIPT_URL = "[https://script.google.com/macros/s/URL_WEB_APP_ANDA/exec](https://script.google.com/macros/s/URL_WEB_APP_ANDA/exec)";
+6. Jalankan / Publikasikan
+7. Anda dapat menghosting aplikasi ini secara gratis menggunakan GitHub Pages, Vercel, Netlify, atau membukanya langsung melalui server web lokal.
 
 📖 Alur Singkat Penggunaan
-Sinkronisasi Awal: Pastikan indikator Status Bar di bagian atas berwarna hijau (Tersinkronisasi dengan Spreadsheet).
-
-Input Laporan: Ketuk tombol Input Laporan pada header atas atau pilih menu Lapor di bilah navigasi bawah.
-
-Isi Data (Langkah 1 & 2): Pilih nama pegawai (NIP, Jabatan, dan Email otomatis terisi), masukkan Nomor SPT, jadwal berangkat/pulang, serta detail kegiatan.
-
-Unggah Lampiran & Kirim (Langkah 3): Unggah Foto Dokumentasi dan PDF Surat Tugas/SPPD (serta Notula jika ada), periksa ringkasan pada jendela konfirmasi, lalu kirim laporan.
-
-Pantau & Unduh Rekap: Buka menu Rekap untuk melihat arsip laporan atau mengunduh rekapitulasi dalam format Excel (.xlsx) maupun PDF (.pdf).
+1. Sinkronisasi Awal: Pastikan indikator Status Bar di bagian atas berwarna hijau (Tersinkronisasi dengan Spreadsheet).
+2. Input Laporan: Ketuk tombol Input Laporan pada header atas atau pilih menu Lapor di bilah navigasi bawah.
+3. Isi Data (Langkah 1 & 2): Pilih nama pegawai (NIP, Jabatan, dan Email otomatis terisi), masukkan Nomor SPT, jadwal berangkat/pulang, serta detail kegiatan.
+4. Unggah Lampiran & Kirim (Langkah 3): Unggah Foto Dokumentasi dan PDF Surat Tugas/SPPD (serta Notula jika ada), periksa ringkasan pada jendela konfirmasi, lalu kirim laporan.
+5. Pantau & Unduh Rekap: Buka menu Rekap untuk melihat arsip laporan atau mengunduh rekapitulasi dalam format Excel (.xlsx) maupun PDF (.pdf).
 
 📄 Lisensi & Hak Cipta
 Copyright © 2026 opit_espero. Hak cipta dilindungi Undang-undang.
