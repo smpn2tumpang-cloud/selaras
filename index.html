@@ -85,7 +85,7 @@
             </p>
           </div>
         </div>
-        <button onclick="switchTab('info')" title="Tentang Aplikasi" class="shrink-0 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-copper-400 transition border border-white/10">
+        <button onclick="switchTab('info')" title="Tentang & Panduan Aplikasi" class="shrink-0 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-copper-400 transition border border-white/10">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </button>
       </div>
@@ -244,7 +244,7 @@
               <strong>SELARAS (Sistem Elektronik Laporan Perjalanan Dinas Terarah &amp; Sistematis)</strong> adalah aplikasi web responsif (<em>mobile-compatible</em>) yang dirancang untuk memodernisasi dan menertibkan proses pelaporan perjalanan dinas guru maupun pegawai secara digital.
             </p>
             <button onclick="switchTab('info')" class="mt-2 text-[11px] font-bold text-copper-400 hover:text-copper-300 underline">
-              Lihat Panduan &amp; Fitur Lengkap &rarr;
+              Lihat Panduan &amp; Fungsi Menu &rarr;
             </button>
           </div>
         </div>
@@ -495,51 +495,139 @@
         <div id="rekapPagination" class="hidden bg-white p-3 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between gap-2"></div>
       </section>
 
-      <!-- TAB 4: TENTANG APLIKASI -->
+      <!-- TAB 4: TENTANG APLIKASI, FUNGSI MENU & PANDUAN PENGGUNAAN -->
       <section id="viewInfo" class="hidden space-y-4 mb-6 fade-in">
+        <!-- 1. Deskripsi Aplikasi -->
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
           <div class="flex items-center gap-3.5">
             <div class="w-14 h-14 shrink-0 rounded-2xl bg-platinum-100 p-2 flex items-center justify-center border border-copper-400/40 shadow-sm">
               <img src="logo-selaras.png" alt="Logo SELARAS" class="w-full h-full object-contain" />
             </div>
             <div>
-              <h3 class="font-extrabold text-base text-titanium-900">SELARAS</h3>
+              <div class="flex items-center gap-1.5">
+                <h3 class="font-extrabold text-base text-titanium-900">SELARAS</h3>
+                <span class="text-[10px] font-bold bg-copper-100 text-copper-600 px-2 py-0.5 rounded-full">v3.4 ID</span>
+              </div>
               <p class="text-xs text-slate-500 font-medium">Sistem Elektronik Laporan Perjalanan Dinas Terarah &amp; Sistematis</p>
             </div>
           </div>
           <p class="text-xs text-slate-600 leading-relaxed">
-            <strong>SELARAS</strong> adalah aplikasi web responsif (<em>mobile-compatible</em>) yang dirancang untuk memodernisasi dan menertibkan proses pelaporan perjalanan dinas guru maupun pegawai secara digital. aplikasi ini menggantikan pencatatan manual menjadi alur pelaporan terpusat yang terhubung langsung dengan Google Spreadsheet (sebagai basis data laporan dan master pegawai) serta Google Drive (sebagai penyimpanan otomatis berkas foto dokumentasi, PDF Surat Tugas/SPPD, dan dokumen Resume/Notula).
+            <strong>SELARAS (Sistem Elektronik Laporan Perjalanan Dinas Terarah &amp; Sistematis) v3.4 ID</strong> adalah aplikasi web responsif (<em>mobile-compatible</em>) yang dirancang untuk memodernisasi dan menertibkan proses pelaporan perjalanan dinas guru maupun pegawai secara digital. Mengusung antarmuka bergaya <em>Midnight Titanium &amp; Copper</em>, aplikasi ini menggantikan pencatatan manual menjadi alur pelaporan terpusat yang terhubung langsung dengan <strong>Google Spreadsheet</strong> (sebagai basis data laporan dan master pegawai) serta <strong>Google Drive</strong> (sebagai penyimpanan otomatis berkas foto dokumentasi, PDF Surat Tugas/SPPD, dan dokumen Resume/Notula).
           </p>
         </div>
 
+        <!-- 2. Fungsi Masing-Masing Menu & Elemen Utama -->
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-          <h4 class="font-bold text-xs text-titanium-900 uppercase tracking-wider">Keunggulan Sistem</h4>
-          <ul class="space-y-2.5 text-xs text-slate-600">
+          <div class="border-b border-slate-100 pb-2">
+            <h4 class="font-extrabold text-xs text-titanium-900 uppercase tracking-wider">Fungsi Menu &amp; Elemen Utama</h4>
+            <p class="text-[10.5px] text-slate-400 mt-0.5">Penjelasan fitur pada setiap bagian aplikasi SELARAS</p>
+          </div>
+
+          <div class="space-y-3 text-xs text-slate-600">
+            <!-- Item 1 -->
+            <div class="p-3 rounded-xl bg-platinum-100/70 border border-slate-200/80 space-y-1.5">
+              <h5 class="font-bold text-titanium-900 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-md bg-titanium-900 text-copper-400 text-[10px] font-extrabold flex items-center justify-center shrink-0">1</span>
+                Status Bar Sinkronisasi Server (Bagian Atas)
+              </h5>
+              <ul class="list-disc pl-5 space-y-1 text-[11px] leading-relaxed">
+                <li><strong>Indikator Koneksi &amp; Pembaruan:</strong> Menampilkan status koneksi dengan Google Spreadsheet secara <em>real-time</em> (proses sinkronisasi, status tersinkronisasi beserta jam pembaruan WIB, mode <em>offline</em>, atau peringatan kendala jaringan).</li>
+                <li><strong>Tombol Sinkron:</strong> Memperbarui ulang daftar pegawai dan riwayat laporan terbaru dari server secara manual kapan saja.</li>
+              </ul>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="p-3 rounded-xl bg-platinum-100/70 border border-slate-200/80 space-y-1.5">
+              <h5 class="font-bold text-titanium-900 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-md bg-titanium-900 text-copper-400 text-[10px] font-extrabold flex items-center justify-center shrink-0">2</span>
+                Menu Dashboard (Tab Ikon Grafik)
+              </h5>
+              <ul class="list-disc pl-5 space-y-1 text-[11px] leading-relaxed">
+                <li><strong>Filter Periode Statistik:</strong> Menyaring data statistik berdasarkan rentang tanggal berangkat berformat Indonesia (Tanggal – Bulan – Tahun) maupun tombol pintas <em>Bulan Ini</em> dan <em>Semua</em>.</li>
+                <li><strong>Kartu Ringkasan Statistik:</strong> Menampilkan 3 indikator utama otomatis, yaitu <em>Total Perjadin</em>, <em>Total Hari Dinas</em>, dan <em>Pegawai Teraktif</em>.</li>
+                <li><strong>Visualisasi &amp; Diagram Interaktif:</strong> Menyajikan grafik batang (<em>Tren Bulanan</em>) dan diagram donat (<em>Per Jabatan</em>) yang dapat diketuk untuk melihat rincian angka.</li>
+                <li><strong>Laporan pada Periode Terpilih:</strong> Menampilkan maksimal 5 riwayat perjalanan dinas terbaru beserta tautan cepat membuka lampiran Foto, SPT, dan Notula.</li>
+              </ul>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="p-3 rounded-xl bg-platinum-100/70 border border-slate-200/80 space-y-1.5">
+              <h5 class="font-bold text-titanium-900 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-md bg-titanium-900 text-copper-400 text-[10px] font-extrabold flex items-center justify-center shrink-0">3</span>
+                Menu Lapor (Tab Ikon Tambah + / Input Laporan)
+              </h5>
+              <ul class="list-disc pl-5 space-y-1 text-[11px] leading-relaxed">
+                <li><strong>Langkah 1 – Identitas &amp; SPT:</strong> Memilih nama guru/pegawai dari <em>dropdown</em> untuk mengisi NIP, Jabatan, dan Email otomatis (<em>auto-fill</em>), serta menginput Nomor SPT / SPPD.</li>
+                <li><strong>Langkah 2 – Waktu &amp; Kegiatan:</strong> Mengatur Tanggal &amp; Jam Berangkat serta Pulang (24 Jam WIB) dengan validasi otomatis, dilanjutkan pengisian Acara/Kegiatan, Tempat, dan Penyelenggara.</li>
+                <li><strong>Langkah 3 – Unggah Berkas:</strong> Mengunggah <em>Bukti Dokumentasi Foto</em> (wajib, kompresi otomatis &lt; 1 MB), <em>Surat Tugas / SPPD PDF</em> (wajib, kompresi otomatis &lt; 1 MB), dan <em>Resume / Notula</em> (opsional, PDF/Word maks. 1 MB).</li>
+              </ul>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="p-3 rounded-xl bg-platinum-100/70 border border-slate-200/80 space-y-1.5">
+              <h5 class="font-bold text-titanium-900 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-md bg-titanium-900 text-copper-400 text-[10px] font-extrabold flex items-center justify-center shrink-0">4</span>
+                Menu Rekap (Tab Ikon Dokumen Tabel)
+              </h5>
+              <ul class="list-disc pl-5 space-y-1 text-[11px] leading-relaxed">
+                <li><strong>Export Excel (.xlsx) &amp; Export PDF (.pdf):</strong> Mengunduh seluruh data arsip yang tampil ke dalam spreadsheet Excel maupun dokumen PDF lanskap siap cetak berformat Indonesia.</li>
+                <li><strong>Filter Tanggal &amp; Pencarian Cepat:</strong> Menyaring arsip berdasarkan rentang tanggal perjalanan dinas serta pencarian nama pegawai, acara, nomor SPT, atau tujuan.</li>
+                <li><strong>Daftar Arsip &amp; Paginasi:</strong> Menampilkan daftar laporan terarsip (10 data per halaman) beserta tautan langsung menuju berkas di Google Drive.</li>
+              </ul>
+            </div>
+
+            <!-- Item 5 -->
+            <div class="p-3 rounded-xl bg-platinum-100/70 border border-slate-200/80 space-y-1.5">
+              <h5 class="font-bold text-titanium-900 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-md bg-titanium-900 text-copper-400 text-[10px] font-extrabold flex items-center justify-center shrink-0">5</span>
+                Menu Tentang (Tab Ikon Info i)
+              </h5>
+              <p class="text-[11px] leading-relaxed pl-6">
+                Menampilkan deskripsi aplikasi, penjelasan fungsi masing-masing menu, serta panduan singkat langkah demi langkah penggunaan aplikasi SELARAS.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Panduan Singkat Penggunaan Aplikasi -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="border-b border-slate-100 pb-2">
+            <h4 class="font-extrabold text-xs text-titanium-900 uppercase tracking-wider">Panduan Singkat Penggunaan</h4>
+            <p class="text-[10.5px] text-slate-400 mt-0.5">Alur pelaporan perjalanan dinas dari awal hingga arsip</p>
+          </div>
+
+          <ol class="space-y-2.5 text-xs text-slate-600">
             <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-copper-100 text-copper-600 font-bold flex items-center justify-center shrink-0 text-[10px]">1</span>
-              <span><strong>Dashboard Statistik &amp; Visualisasi Interaktif:</strong> Menyediakan ringkasan total perjalanan dinas, akumulasi hari dinas, pegawai teraktif, filter rentang tanggal Indonesia, serta grafik tren bulanan dan sebaran per jabatan.</span>
+              <span class="w-5 h-5 rounded-full bg-copper-500 text-white font-bold flex items-center justify-center shrink-0 text-[10px] mt-0.5">1</span>
+              <span class="leading-relaxed"><strong>Pastikan Data Tersinkronisasi:</strong> Saat aplikasi dibuka, perhatikan <em>Status Bar</em> di bagian atas hingga muncul keterangan hijau <em>Tersinkronisasi dengan Spreadsheet</em>.</span>
             </li>
             <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-copper-100 text-copper-600 font-bold flex items-center justify-center shrink-0 text-[10px]">2</span>
-              <span><strong>Dropdown &amp; Auto-Fill Data Pegawai:</strong> Pegawai cukup memilih nama dari daftar untuk mengisi NIP, jabatan, dan alamat email secara otomatis tanpa risiko salah ketik.</span>
+              <span class="w-5 h-5 rounded-full bg-copper-500 text-white font-bold flex items-center justify-center shrink-0 text-[10px] mt-0.5">2</span>
+              <span class="leading-relaxed"><strong>Mulai Pelaporan:</strong> Ketuk tombol <strong>Input Laporan</strong> pada header atas atau pilih menu <strong>Lapor</strong> di bilah navigasi bawah.</span>
             </li>
             <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-copper-100 text-copper-600 font-bold flex items-center justify-center shrink-0 text-[10px]">3</span>
-              <span><strong>Alur Input Terpandu (Multi-Step Wizard):</strong> Pengisian laporan dibagi ke dalam tiga tahapan ringkas dengan standar penanggalan Indonesia (Tanggal-Bulan-Tahun) dan waktu 24 jam (WIB).</span>
+              <span class="w-5 h-5 rounded-full bg-copper-500 text-white font-bold flex items-center justify-center shrink-0 text-[10px] mt-0.5">3</span>
+              <span class="leading-relaxed"><strong>Isi Identitas &amp; Nomor SPT (Langkah 1):</strong> Pilih nama Anda pada kolom <em>Nama Guru / Pegawai</em> (NIP, Jabatan, dan Email terisi otomatis), ketik <em>Nomor SPT / SPPD</em>, lalu ketuk <strong>Selanjutnya</strong>.</span>
             </li>
             <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-copper-100 text-copper-600 font-bold flex items-center justify-center shrink-0 text-[10px]">4</span>
-              <span><strong>Kompresi Otomatis Foto &amp; PDF (&lt; 1 MB):</strong> Mendukung pengambilan foto langsung dan unggah PDF ukuran apa saja dengan kompresi otomatis di bawah 1 MB agar hemat kuota, cepat diunggah, dan anti-gagal.</span>
+              <span class="w-5 h-5 rounded-full bg-copper-500 text-white font-bold flex items-center justify-center shrink-0 text-[10px] mt-0.5">4</span>
+              <span class="leading-relaxed"><strong>Isi Jadwal &amp; Detail Kegiatan (Langkah 2):</strong> Pilih tanggal dan jam berangkat maupun pulang (24 jam WIB), lengkapi uraian acara, tempat, serta instansi penyelenggara, lalu ketuk <strong>Selanjutnya</strong>.</span>
             </li>
             <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-copper-100 text-copper-600 font-bold flex items-center justify-center shrink-0 text-[10px]">5</span>
-              <span><strong>Pengarsipan Terintegrasi Cloud:</strong> Seluruh data laporan beserta dokumen pendukung tersimpan rapi dan terstruktur langsung ke Google Spreadsheet dan Google Drive.</span>
+              <span class="w-5 h-5 rounded-full bg-copper-500 text-white font-bold flex items-center justify-center shrink-0 text-[10px] mt-0.5">5</span>
+              <span class="leading-relaxed"><strong>Unggah Lampiran &amp; Kirim (Langkah 3):</strong> Ambil/pilih <em>Foto Dokumentasi</em> dan unggah file <em>PDF Surat Tugas / SPPD</em> (serta <em>Notula/Resume</em> jika ada) hingga muncul tanda centang hijau kompresi berhasil. Ketuk <strong>Kirim Laporan SELARAS</strong>, periksa ringkasan konfirmasi, lalu pilih <strong>Ya, Kirim Sekarang</strong>.</span>
             </li>
             <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-copper-100 text-copper-600 font-bold flex items-center justify-center shrink-0 text-[10px]">6</span>
-              <span><strong>Export Rekapitulasi Instan (PDF &amp; Excel):</strong> Unduh laporan rekap perjalanan dinas dalam format Excel (.xlsx) maupun dokumen PDF siap cetak berformat Indonesia kapan saja.</span>
+              <span class="w-5 h-5 rounded-full bg-copper-500 text-white font-bold flex items-center justify-center shrink-0 text-[10px] mt-0.5">6</span>
+              <span class="leading-relaxed"><strong>Cek &amp; Unduh Rekapitulasi:</strong> Setelah muncul notifikasi berhasil, buka menu <strong>Rekap</strong> untuk memantau arsip laporan atau mengunduh rekapitulasi dalam format <strong>Excel</strong> maupun <strong>PDF</strong>.</span>
             </li>
-          </ul>
+          </ol>
+
+          <div class="pt-2">
+            <button type="button" onclick="switchTab('form')" class="w-full bg-titanium-900 hover:bg-titanium-800 text-copper-400 font-bold py-2.5 rounded-xl text-xs shadow transition">
+              Mulai Buat Laporan Sekarang &rarr;
+            </button>
+          </div>
         </div>
       </section>
 
@@ -1039,7 +1127,7 @@
         const step1Fields = [
           { id: "nip", label: "NIP" },
           { id: "jabatan", label: "Jabatan" },
-          { id: "email", label: "Email Address" },
+          { id: "email", label: "Alamat Email" },
           { id: "nomorSpt", label: "Nomor SPT / SPPD" }
         ];
         for (const f of step1Fields) {
@@ -1050,7 +1138,7 @@
         }
         const emailVal = document.getElementById("email").value.trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-          highlightInvalidField("email", "Email Address (format email tidak valid)");
+          highlightInvalidField("email", "Alamat Email (format email tidak valid)");
           return;
         }
       }
