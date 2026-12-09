@@ -48,34 +48,63 @@ Mengusung antarmuka bergaya *Midnight Titanium & Copper*, aplikasi ini mengganti
 
 ## 📁 Struktur Direktori Repositori
 
+```text
 ├── index.html          # Kode utama antarmuka, logika kompresi, validasi & integrasi API
 ├── logo-selaras.png    # Logo aplikasi SELARAS (Favicon, Header & Modal)
 ├── travel-wall.webp    # Gambar latar belakang aplikasi
 └── README.md           # Dokumentasi repositori
+```
 
-🚀 Cara Instalasi & Konfigurasi
-Clone atau Unduh Repositori
+---
 
-Bash
-git clone [https://github.com/username-anda/selaras.git](https://github.com/username-anda/selaras.git)
+## 🚀 Panduan Instalasi & Konfigurasi
+
+Ikuti langkah-langkah berikut untuk memasang dan menghubungkan aplikasi SELARAS dengan Google Spreadsheet dan Google Drive Anda:
+
+### 1. Unduh atau Clone Repositori
+```bash
+git clone https://github.com/username-anda/selaras.git
 cd selaras
-Siapkan Backend Google Apps Script
+```
+*(Pastikan file HTML utama diberi nama `index.html` apabila akan dipublikasikan melalui GitHub Pages).*
 
-1. Buat Google Spreadsheet baru yang memiliki sheet data laporan dan sheet master pegawai.
-2. Buka Extensions > Apps Script, tempelkan skrip penerima metode GET (mengembalikan JSON { status, employees, data }) dan POST (menyimpan data ke Spreadsheet serta mengunggah file Base64 ke Google Drive).
-3. Klik Deploy > New deployment > Web app, atur akses ke Anyone (Siapa saja), lalu salin URL Web App yang dihasilkan.
-4. Hubungkan URL Apps Script ke Frontend
-5. Buka file index.html, cari konstanta APPS_SCRIPT_URL di bagian <script>, lalu ganti dengan URL Web App Anda:
-    const APPS_SCRIPT_URL = "[https://script.google.com/macros/s/URL_WEB_APP_ANDA/exec](https://script.google.com/macros/s/URL_WEB_APP_ANDA/exec)";
-6. Jalankan / Publikasikan
-7. Anda dapat menghosting aplikasi ini secara gratis menggunakan GitHub Pages, Vercel, Netlify, atau membukanya langsung melalui server web lokal.
+### 2. Konfigurasi Database (Google Spreadsheet & Drive)
+1. Buat sebuah **Google Spreadsheet** baru dengan dua lembar kerja (*sheet*), yaitu:
+   - Sheet data riwayat laporan perjalanan dinas.
+   - Sheet daftar master pegawai (berisi kolom Nama, NIP, Jabatan, dan Email).
+2. Buat folder khusus di **Google Drive** sebagai tempat penyimpanan otomatis lampiran Foto, PDF SPT/SPPD, dan Notula.
 
-📖 Alur Singkat Penggunaan
-1. Sinkronisasi Awal: Pastikan indikator Status Bar di bagian atas berwarna hijau (Tersinkronisasi dengan Spreadsheet).
-2. Input Laporan: Ketuk tombol Input Laporan pada header atas atau pilih menu Lapor di bilah navigasi bawah.
-3. Isi Data (Langkah 1 & 2): Pilih nama pegawai (NIP, Jabatan, dan Email otomatis terisi), masukkan Nomor SPT, jadwal berangkat/pulang, serta detail kegiatan.
-4. Unggah Lampiran & Kirim (Langkah 3): Unggah Foto Dokumentasi dan PDF Surat Tugas/SPPD (serta Notula jika ada), periksa ringkasan pada jendela konfirmasi, lalu kirim laporan.
-5. Pantau & Unduh Rekap: Buka menu Rekap untuk melihat arsip laporan atau mengunduh rekapitulasi dalam format Excel (.xlsx) maupun PDF (.pdf).
+### 3. Deploy Backend Google Apps Script
+1. Pada Google Spreadsheet Anda, buka menu **Extensions (Ekstensi) > Apps Script**.
+2. Masukkan kode Google Apps Script yang menangani:
+   - Permintaan `GET` untuk mengirimkan daftar pegawai dan riwayat laporan dalam format JSON (`{ status: "success", employees: [...], data: [...] }`).
+   - Permintaan `POST` untuk menerima data formulir, mendekode file Base64 ke Google Drive, lalu mencatat tautan berkas dan detail laporan ke dalam Spreadsheet.
+3. Klik **Deploy > New deployment (Deployment baru)**, pilih jenis **Web app**, atur **Who has access (Yang memiliki akses)** menjadi **Anyone (Siapa saja)**, lalu klik **Deploy**.
+4. Salin **URL Web App** yang muncul (berakhiran `/exec`).
 
-📄 Lisensi & Hak Cipta
-Copyright © 2026 opit_espero. Hak cipta dilindungi Undang-undang.
+### 4. Hubungkan URL Web App ke Frontend
+1. Buka file `index.html` menggunakan editor teks/kode.
+2. Cari baris konstanta `APPS_SCRIPT_URL` di dalam tag `<script>`, lalu ganti nilainya dengan URL Web App Anda:
+   ```javascript
+   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/URL_WEB_APP_ANDA/exec";
+   ```
+3. Simpan perubahan file.
+
+### 5. Publikasi Aplikasi
+Unggah seluruh file (`index.html`, `logo-selaras.png`, `travel-wall.webp`, dan `README.md`) ke repositori GitHub Anda, lalu aktifkan **GitHub Pages** melalui menu **Settings > Pages** (pilih *branch* `main` dan folder `/root`), atau deploy ke layanan hosting statis seperti **Vercel** maupun **Netlify**.
+
+---
+
+## 📖 Alur Singkat Penggunaan
+
+1. **Sinkronisasi Awal:** Pastikan indikator *Status Bar* di bagian atas berwarna hijau (*Tersinkronisasi dengan Spreadsheet*).
+2. **Input Laporan:** Ketuk tombol **Input Laporan** pada header atas atau pilih menu **Lapor** di bilah navigasi bawah.
+3. **Isi Data (Langkah 1 & 2):** Pilih nama pegawai (NIP, Jabatan, dan Email otomatis terisi), masukkan Nomor SPT, jadwal berangkat/pulang, serta detail kegiatan.
+4. **Unggah Lampiran & Kirim (Langkah 3):** Unggah Foto Dokumentasi dan PDF Surat Tugas/SPPD (serta Notula jika ada), periksa ringkasan pada jendela konfirmasi, lalu kirim laporan.
+5. **Pantau & Unduh Rekap:** Buka menu **Rekap** untuk melihat arsip laporan atau mengunduh rekapitulasi dalam format **Excel (`.xlsx`)** maupun **PDF (`.pdf`)**.
+
+---
+
+## 📄 Lisensi & Hak Cipta
+
+Copyright &copy; 2026 **opit_espero**. Hak cipta dilindungi Undang-undang.
