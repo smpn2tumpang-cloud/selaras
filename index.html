@@ -137,7 +137,7 @@
       </div>
 
       <!-- TAB 1: DASHBOARD -->
-      <section id="viewHome" class="space-y-4 fade-in">
+      <section id="viewHome" class="hidden space-y-4 fade-in">
         <!-- Panel Filter Tanggal (Format Indonesia: Tanggal - Bulan - Tahun) -->
         <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/90 space-y-2.5">
           <div class="flex justify-between items-center">
@@ -496,7 +496,7 @@
       </section>
 
       <!-- TAB 4: TENTANG APLIKASI, FUNGSI MENU & PANDUAN PENGGUNAAN -->
-      <section id="viewInfo" class="hidden space-y-4 mb-6 fade-in">
+      <section id="viewInfo" class="space-y-4 mb-6 fade-in">
         <!-- 1. Deskripsi Aplikasi -->
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
           <div class="flex items-center gap-3.5">
@@ -702,7 +702,7 @@
 
     <!-- Bottom Navigation Bar -->
     <nav class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-titanium-900 border-t border-titanium-700 px-4 py-2 flex justify-around items-center z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.15)]">
-      <button onclick="switchTab('home')" id="navHome" class="flex flex-col items-center text-copper-400 font-bold text-[10px] gap-1 w-16">
+      <button onclick="switchTab('home')" id="navHome" class="flex flex-col items-center text-slate-400 font-semibold text-[10px] gap-1 w-16">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
         Dashboard
       </button>
@@ -717,7 +717,7 @@
         Rekap
       </button>
 
-      <button onclick="switchTab('info')" id="navInfo" class="flex flex-col items-center text-slate-400 font-semibold text-[10px] gap-1 w-16">
+      <button onclick="switchTab('info')" id="navInfo" class="flex flex-col items-center text-copper-400 font-bold text-[10px] gap-1 w-16">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         Tentang
       </button>
