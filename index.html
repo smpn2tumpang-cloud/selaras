@@ -989,7 +989,7 @@
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Status Verifikasi *</label>
-          <select id="verifyStatusSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-copper-500 focus:outline-none font-semibold">
+          <select id="verifyStatusSelect" onchange="onVerifyStatusChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-copper-500 focus:outline-none font-semibold">
             <option value="Menunggu Verifikasi">⏳ Menunggu Verifikasi</option>
             <option value="Disetujui">✅ Disetujui</option>
             <option value="Perlu Perbaikan">⚠️ Perlu Perbaikan</option>
@@ -1021,7 +1021,7 @@
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Status Verifikasi *</label>
-          <select id="bulkVerifyStatusSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-copper-500 focus:outline-none font-semibold">
+          <select id="bulkVerifyStatusSelect" onchange="onBulkVerifyStatusChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-copper-500 focus:outline-none font-semibold">
             <option value="Disetujui">✅ Disetujui</option>
             <option value="Perlu Perbaikan">⚠️ Perlu Perbaikan</option>
             <option value="Menunggu Verifikasi">⏳ Menunggu Verifikasi</option>
@@ -1937,7 +1937,18 @@
       document.getElementById("verifyReportSub").innerText = `${rep.acara} (${formatTanggalIndo(rep.tglBerangkat)})`;
       document.getElementById("verifyStatusSelect").value = rep.statusVerifikasi || "Menunggu Verifikasi";
       document.getElementById("verifyCatatanInput").value = rep.catatanAdmin || "";
+      onVerifyStatusChange();
       document.getElementById("verifyReportModal").classList.remove("hidden");
+    }
+
+    function onVerifyStatusChange() {
+      const st = document.getElementById("verifyStatusSelect").value;
+      const catEl = document.getElementById("verifyCatatanInput");
+      if (st === "Disetujui" && !catEl.value.trim()) {
+        catEl.value = "Laporan Diterima";
+      } else if (st !== "Disetujui" && catEl.value.trim() === "Laporan Diterima") {
+        catEl.value = "";
+      }
     }
 
     function closeVerifyModal() {
@@ -2043,8 +2054,19 @@
 
       document.getElementById("bulkVerifyCountText").innerText = `${bulkTargetRowIndices.length} laporan akan diperbarui statusnya.`;
       document.getElementById("bulkVerifyCatatanInput").value = "";
+      onBulkVerifyStatusChange();
       document.getElementById("bulkVerifySendEmail").checked = bulkTargetRowIndices.length <= 10;
       document.getElementById("bulkVerifyModal").classList.remove("hidden");
+    }
+
+    function onBulkVerifyStatusChange() {
+      const st = document.getElementById("bulkVerifyStatusSelect").value;
+      const catEl = document.getElementById("bulkVerifyCatatanInput");
+      if (st === "Disetujui" && !catEl.value.trim()) {
+        catEl.value = "Laporan Diterima";
+      } else if (st !== "Disetujui" && catEl.value.trim() === "Laporan Diterima") {
+        catEl.value = "";
+      }
     }
 
     function closeBulkVerifyModal() {
@@ -3278,7 +3300,7 @@
             <h4 class="font-bold text-xs text-titanium-900 mt-2 leading-snug">${escapeHtml(item.acara)}</h4>
             <p class="text-[11px] text-slate-700 font-semibold mt-0.5">${escapeHtml(item.nama)} <span class="font-normal text-slate-400">• ${escapeHtml(item.jabatan)}</span></p>
             <p class="text-[11px] text-slate-500 mt-1">📍 ${escapeHtml(item.tempat)} (${escapeHtml(item.penyelenggara)})</p>
-            ${item.catatanAdmin ? `<p class="text-[10.5px] text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5 mt-2"><strong>Catatan Admin:</strong> ${escapeHtml(item.catatanAdmin)}</p>` : ""}
+            ${item.catatanAdmin ? `<p class="text-[10.5px] ${item.statusVerifikasi === 'Disetujui' ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-red-700 bg-red-50 border-red-200'} border rounded-lg px-2.5 py-1.5 mt-2"><strong>Catatan Admin:</strong> ${escapeHtml(item.catatanAdmin)}</p>` : ""}
           </div>
 
           <div class="space-y-2 pt-2 border-t border-slate-100">
