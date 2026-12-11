@@ -722,6 +722,24 @@
               </div>
             </div>
 
+            <!-- TOOLBAR VERIFIKASI MASSAL / CENTANG -->
+            <div id="adminBulkToolbar" class="hidden bg-titanium-900 text-white px-4 py-3 rounded-2xl shadow-sm border border-copper-500/40 flex flex-wrap items-center justify-between gap-2.5">
+              <label class="flex items-center gap-2 text-xs font-bold cursor-pointer select-none">
+                <input type="checkbox" id="adminSelectAllCheckbox" onchange="toggleSelectAllAdminReports(this.checked)" class="w-4 h-4 rounded border-slate-400 text-copper-500 focus:ring-copper-500" />
+                <span>Pilih Semua (<span id="adminTotalFilteredCount">0</span>)</span>
+                <span id="adminSelectedCountBadge" class="ml-1 text-[10px] bg-copper-500/25 text-copper-300 border border-copper-400/40 px-2 py-0.5 rounded-full">0 dipilih</span>
+              </label>
+
+              <div class="flex items-center gap-2">
+                <button type="button" id="btnBulkVerifySelected" onclick="openBulkVerifyModal(false)" disabled class="bg-copper-500 hover:bg-copper-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-[11px] px-3 py-1.5 rounded-xl transition shadow-sm">
+                  ✓ Verifikasi Terpilih
+                </button>
+                <button type="button" onclick="openBulkVerifyModal(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] px-3 py-1.5 rounded-xl transition shadow-sm">
+                  ✓✓ Setujui Semua
+                </button>
+              </div>
+            </div>
+
             <div id="adminRekapResultList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
 
@@ -989,6 +1007,42 @@
     </div>
   </div>
 
+  <!-- MODAL VERIFIKASI MASSAL / BEBERAPA DATA (ADMIN) -->
+  <div id="bulkVerifyModal" class="hidden fixed inset-0 bg-titanium-900/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 modal-pop space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+        <h3 class="font-extrabold text-sm text-titanium-900">Verifikasi Massal Laporan</h3>
+        <button type="button" onclick="closeBulkVerifyModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <form onsubmit="submitBulkVerify(event)" class="space-y-3 text-xs">
+        <div class="bg-copper-100/70 p-3 rounded-xl border border-copper-300/60">
+          <p id="bulkVerifyCountText" class="font-bold text-titanium-900">0 laporan dipilih untuk diverifikasi.</p>
+          <p class="text-[10.5px] text-slate-600 mt-0.5">Seluruh laporan terpilih akan langsung diperbarui di Google Spreadsheet.</p>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Status Verifikasi *</label>
+          <select id="bulkVerifyStatusSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-copper-500 focus:outline-none font-semibold">
+            <option value="Disetujui">✅ Disetujui</option>
+            <option value="Perlu Perbaikan">⚠️ Perlu Perbaikan</option>
+            <option value="Menunggu Verifikasi">⏳ Menunggu Verifikasi</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Catatan Admin (Opsional, berlaku untuk semua yang dipilih)</label>
+          <textarea id="bulkVerifyCatatanInput" rows="2" placeholder="Contoh: Berkas telah diperiksa dan lengkap." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-copper-500 focus:outline-none"></textarea>
+        </div>
+        <label class="flex items-start gap-2 text-[11px] text-slate-700 cursor-pointer select-none bg-platinum-100/80 p-2.5 rounded-xl border border-slate-200">
+          <input type="checkbox" id="bulkVerifySendEmail" class="mt-0.5 rounded border-slate-300 text-copper-600 focus:ring-copper-500" />
+          <span>Kirim notifikasi email ke masing-masing pelapor <span class="text-slate-500">(disarankan tidak dicentang jika memverifikasi puluhan data sekaligus agar tidak melebihi kuota email harian Gmail)</span></span>
+        </label>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeBulkVerifyModal()" class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 rounded-xl">Batal</button>
+          <button type="submit" id="btnSaveBulkVerify" class="w-1/2 bg-copper-500 hover:bg-copper-600 text-white font-extrabold py-2.5 rounded-xl shadow">Terapkan ke Semua Terpilih</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL EDIT LAPORAN (ADMIN) -->
   <div id="editReportModal" class="hidden fixed inset-0 bg-titanium-900/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 modal-pop overflow-hidden">
@@ -1247,6 +1301,9 @@
     let isAdminUnlocked = false;
     let sessionAdminPin = ""; // Disimpan di memori hanya setelah terverifikasi oleh server
     let activePeriodYear = "2026";
+    let selectedAdminRowIndices = new Set();
+    let adminCurrentFilteredList = [];
+    let bulkTargetRowIndices = [];
     let deferredInstallPrompt = null;
 
     // ==========================================
@@ -1818,6 +1875,9 @@
       const status = document.getElementById("adminRekapStatus").value;
 
       const list = getFilteredAdminRecords(nama, bulan, tahun, status);
+      adminCurrentFilteredList = list;
+      const validSet = new Set(list.map(r => r.rowIndex));
+      selectedAdminRowIndices = new Set([...selectedAdminRowIndices].filter(id => validSet.has(id)));
       let totalDays = 0;
       const perEmpMap = {};
 
@@ -1855,6 +1915,7 @@
       }
 
       renderCards(list, "adminRekapResultList", true);
+      updateBulkToolbarUI();
     }
 
     function resetAdminRekapFilter() {
@@ -1919,6 +1980,117 @@
       } finally {
         btn.disabled = false;
         btn.innerText = "Simpan Status";
+      }
+    }
+
+    function toggleAdminReportSelection(rowIndex, isChecked) {
+      if (isChecked) selectedAdminRowIndices.add(rowIndex);
+      else selectedAdminRowIndices.delete(rowIndex);
+
+      const cardEl = document.getElementById(`adminCard_${rowIndex}`);
+      if (cardEl) {
+        if (isChecked) cardEl.classList.add("ring-2", "ring-copper-400", "bg-copper-100/20");
+        else cardEl.classList.remove("ring-2", "ring-copper-400", "bg-copper-100/20");
+      }
+      updateBulkToolbarUI();
+    }
+
+    function toggleSelectAllAdminReports(isChecked) {
+      if (isChecked) {
+        adminCurrentFilteredList.forEach(r => selectedAdminRowIndices.add(r.rowIndex));
+      } else {
+        selectedAdminRowIndices.clear();
+      }
+      renderCards(adminCurrentFilteredList, "adminRekapResultList", true);
+      updateBulkToolbarUI();
+    }
+
+    function updateBulkToolbarUI() {
+      const toolbar = document.getElementById("adminBulkToolbar");
+      if (!toolbar) return;
+
+      if (!adminCurrentFilteredList.length) {
+        toolbar.classList.add("hidden");
+        return;
+      }
+      toolbar.classList.remove("hidden");
+
+      const total = adminCurrentFilteredList.length;
+      const selectedCount = selectedAdminRowIndices.size;
+      document.getElementById("adminTotalFilteredCount").innerText = total;
+      document.getElementById("adminSelectedCountBadge").innerText = `${selectedCount} dipilih`;
+      document.getElementById("btnBulkVerifySelected").disabled = selectedCount === 0;
+
+      const selectAllCb = document.getElementById("adminSelectAllCheckbox");
+      if (selectAllCb) {
+        selectAllCb.checked = total > 0 && selectedCount === total;
+        selectAllCb.indeterminate = selectedCount > 0 && selectedCount < total;
+      }
+    }
+
+    function openBulkVerifyModal(selectAllFiltered = false) {
+      if (selectAllFiltered) {
+        bulkTargetRowIndices = adminCurrentFilteredList.map(r => r.rowIndex);
+        document.getElementById("bulkVerifyStatusSelect").value = "Disetujui";
+      } else {
+        bulkTargetRowIndices = Array.from(selectedAdminRowIndices);
+      }
+
+      if (!bulkTargetRowIndices.length) {
+        showToast("warning", "Belum Ada Data Dipilih", "Centang minimal 1 laporan terlebih dahulu.");
+        return;
+      }
+
+      document.getElementById("bulkVerifyCountText").innerText = `${bulkTargetRowIndices.length} laporan akan diperbarui statusnya.`;
+      document.getElementById("bulkVerifyCatatanInput").value = "";
+      document.getElementById("bulkVerifySendEmail").checked = bulkTargetRowIndices.length <= 10;
+      document.getElementById("bulkVerifyModal").classList.remove("hidden");
+    }
+
+    function closeBulkVerifyModal() {
+      document.getElementById("bulkVerifyModal").classList.add("hidden");
+    }
+
+    async function submitBulkVerify(e) {
+      e.preventDefault();
+      if (!bulkTargetRowIndices.length) return;
+
+      const statusVerifikasi = document.getElementById("bulkVerifyStatusSelect").value;
+      const catatanAdmin = document.getElementById("bulkVerifyCatatanInput").value.trim();
+      const sendEmail = document.getElementById("bulkVerifySendEmail").checked;
+      const btn = document.getElementById("btnSaveBulkVerify");
+
+      btn.disabled = true;
+      btn.innerText = "Memproses...";
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          body: JSON.stringify({
+            action: "bulk_verify_reports",
+            pin: sessionAdminPin,
+            rowIndices: bulkTargetRowIndices,
+            statusVerifikasi,
+            catatanAdmin,
+            sendEmail
+          })
+        });
+        const json = JSON.parse(await res.text());
+        if (json.status !== "success") throw new Error(json.message);
+
+        closeBulkVerifyModal();
+        selectedAdminRowIndices.clear();
+        showToast("success", "Verifikasi Massal Berhasil", json.message, 5000);
+        if (Array.isArray(json.warnings) && json.warnings.length > 0) {
+          json.warnings.slice(0, 3).forEach(w => showToast("warning", "Catatan Email", w, 6500));
+        }
+        await fetchHistory(false);
+      } catch (err) {
+        showToast("error", "Gagal Verifikasi Massal", err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Terapkan ke Semua Terpilih";
       }
     }
 
@@ -3084,11 +3256,14 @@
         return;
       }
 
-      container.innerHTML = list.map(item => `
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 border-l-4 border-l-copper-500 shadow-sm space-y-2 hover:border-copper-400 transition flex flex-col justify-between">
+      container.innerHTML = list.map(item => {
+        const isChecked = isAdminMode && selectedAdminRowIndices.has(item.rowIndex);
+        return `
+        <div id="${isAdminMode ? `adminCard_${item.rowIndex}` : ""}" class="bg-white p-3.5 rounded-2xl border border-slate-200/90 border-l-4 border-l-copper-500 shadow-sm space-y-2 hover:border-copper-400 transition flex flex-col justify-between ${isChecked ? "ring-2 ring-copper-400 bg-copper-100/20" : ""}">
           <div>
             <div class="flex justify-between items-start gap-2">
               <div class="flex items-center gap-1.5 flex-wrap">
+                ${isAdminMode ? `<input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleAdminReportSelection(${item.rowIndex}, this.checked)" title="Pilih laporan ini" class="w-4 h-4 rounded border-slate-300 text-copper-600 focus:ring-copper-500 cursor-pointer shrink-0" />` : ""}
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-copper-100 text-copper-600">
                   📅 ${formatTanggalIndo(item.tglBerangkat)} ${item.jamBerangkat ? `• ${item.jamBerangkat} WIB` : ""}
                 </span>
@@ -3130,7 +3305,7 @@
             ` : ""}
           </div>
         </div>
-      `).join("");
+      `; }).join("");
     }
 
     function filterHistory() {
