@@ -1,0 +1,26 @@
+{
+  "name": "SELARAS - Laporan Perjalanan Dinas",
+  "short_name": "SELARAS",
+  "description": "Sistem Elektronik Laporan Perjalanan Dinas Terarah & Sistematis",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#181C24",
+  "theme_color": "#181C24",
+  "orientation": "any",
+  "lang": "id-ID",
+  "icons": [
+    {
+      "src": "./logo-selaras.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./logo-selaras.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
